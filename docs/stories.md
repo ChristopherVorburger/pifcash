@@ -14,6 +14,8 @@ Décisions humaines du 2026-12-03 (revue des stories) : fréquences de rappel fe
 
 Décisions humaines du 2026-12-04 (seconde revue) : retrait d'un membre et révocation d'invitation inscrits au PRD ; e-mail et téléphone de contact du domaine ; une commande annulée ne compte pas pour le rappel de commande ; historique des rappels sur la page de modification du client (fiche client en lecture : future intent, hors V1) ; taux de commission obligatoire à l'invitation d'un agent, modifiable ensuite ; commissions d'un agent retiré toujours visibles du vigneron ; intervalle de relance entre 1 et 30 jours.
 
+Décisions humaines du 2026-12-04 (troisième revue) : taux de TVA par vin, 20 % par défaut, TVA à 0 avec la mention d'exonération du domaine si elle est renseignée ; délai de paiement à 30 jours par défaut ; une relance ou un rappel en échec ne compte pas comme envoyé et est retenté au passage suivant ; « chaque mois » = même jour du mois suivant ; annuler une commande facturée est interdit ; les factures d'agent émises avant s18 prennent le taux actuel de l'agent.
+
 ---
 
 ## Story s01-signup-domain — Inscription du vigneron et création de son domaine
@@ -54,10 +56,10 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Le vigneron ajoute un vin (nom, millésime optionnel, prix unitaire HT en euros, stock en bouteilles) ; il apparaît dans la liste du catalogue du domaine.
+- [ ] AC1 — Le vigneron ajoute un vin (nom, millésime optionnel, prix unitaire HT en euros, taux de TVA à 20 % par défaut et modifiable, stock en bouteilles) ; il apparaît dans la liste du catalogue du domaine.
 - [ ] AC2 — Un prix négatif ou nul, ou un stock négatif ou non entier, est refusé avec un message par champ, sans rien persister.
 - [ ] AC3 — Le vigneron modifie le prix et le stock d'un vin ; la liste affiche les nouvelles valeurs.
-- [ ] AC4 — Le vigneron archive un vin : il disparaît du catalogue proposé à la commande mais reste lisible dans les commandes et factures existantes.
+- [ ] AC4 — Le vigneron archive un vin : il quitte la liste active du catalogue et reste consultable (sans suppression physique).
 - [ ] AC5 — Le catalogue d'un domaine n'affiche aucun vin d'un autre domaine, et une modification visant un vin d'un autre domaine est refusée.
 
 ### Dependencies
@@ -65,7 +67,8 @@ s01-signup-domain
 
 ### Agentic notes
 - Pas de suppression physique : un vin référencé par une commande doit rester lisible (archivage).
-- Prix en centimes. Taux de TVA : 20 % pour le vin en France métropolitaine — à confirmer en research ; le stocker par vin ou par domaine, pas en dur dans le calcul de facture.
+- Prix en centimes. Taux de TVA stocké par vin (20 % par défaut, taux du vin en France métropolitaine — à confirmer en research), jamais en dur dans le calcul de facture.
+- Un vin archivé reste lisible dans les commandes et factures : couvert par s04 AC1 (seuls les vins non archivés se commandent) et s06 AC4 (facture immuable).
 - Préparer le futur rôle agent (s14) : il lira ce catalogue sans pouvoir modifier prix ni stock.
 
 ---
@@ -134,7 +137,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron enregistre les informations légales du domaine : raison sociale, forme juridique, adresse, SIREN/SIRET, numéro de TVA intracommunautaire (ou mention d'exonération), taux des pénalités de retard ; elles sont réaffichées à l'ouverture de la page.
 - [ ] AC2 — Un SIREN/SIRET au format invalide est refusé avec un message, sans rien persister.
-- [ ] AC3 — Le vigneron règle le délai de paiement en jours (entier entre 0 et 60) ; une valeur hors bornes est refusée.
+- [ ] AC3 — Le délai de paiement vaut 30 jours à la création du domaine ; le vigneron le règle en jours (entier entre 0 et 60) ; une valeur hors bornes est refusée.
 - [ ] AC4 — Tant qu'une information légale obligatoire manque, la page du domaine signale que l'émission de factures est bloquée.
 - [ ] AC5 — Le vigneron enregistre l'e-mail et le téléphone de contact du domaine ; un e-mail de contact invalide est refusé avec un message, sans rien persister.
 
@@ -163,6 +166,8 @@ Source: docs/prd.md
 - [ ] AC3 — Le PDF généré contient chaque mention obligatoire retenue en research (numéro, dates, identités vendeur et client, lignes, totaux HT/TVA/TTC, échéance, pénalités, indemnité de 40 €).
 - [ ] AC4 — Une facture émise est immuable : son contenu et son PDF ne changent plus, même si le catalogue, le client ou les informations du domaine sont modifiés ensuite.
 - [ ] AC5 — L'émission est refusée si les informations légales du domaine sont incomplètes, ou si la commande est déjà facturée ou annulée.
+- [ ] AC7 — Les totaux de la facture appliquent le taux de TVA de chaque vin au moment de l'émission ; si le domaine a renseigné une mention d'exonération de TVA, la TVA de la facture vaut 0 et la mention figure sur le PDF.
+- [ ] AC8 — L'annulation d'une commande « facturée » est refusée et le stock ne change pas.
 - [ ] AC6 — Le PDF d'une facture se télécharge depuis la page de la facture, uniquement par un membre autorisé du domaine.
 
 ### Dependencies
@@ -294,14 +299,14 @@ Source: docs/prd.md
 - [ ] AC3 — Une facture payée ne reçoit plus aucune relance.
 - [ ] AC4 — Deux exécutions de la tâche le même jour n'envoient pas deux fois la même relance.
 - [ ] AC5 — Chaque relance est inscrite dans l'historique des envois de la facture (type « relance »).
-- [ ] AC6 — Un échec d'envoi pour une facture n'empêche pas les relances des autres factures et est inscrit en échec dans l'historique.
+- [ ] AC6 — Un échec d'envoi pour une facture n'empêche pas les relances des autres factures et est inscrit en échec dans l'historique ; une relance en échec ne compte pas comme envoyée : la facture est retentée au passage suivant de la tâche.
 
 ### Dependencies
 s07-send-invoice-email, s09-payment-tracking
 
 ### Agentic notes
 - Risque (4) : c'est l'hypothèse du produit. Mécanisme de tâche planifiée choisi par `/ztp-architect` (cron, worker, file) ; le concevoir réutilisable par s12.
-- Idempotence (AC4) : décider à partir de l'historique des envois, pas d'un drapeau en mémoire. Horloge injectable pour les tests.
+- Idempotence (AC4) : décider à partir des envois acceptés de l'historique, pas d'un drapeau en mémoire ; seuls les envois acceptés comptent pour AC1 et AC2 (AC6). Horloge injectable pour les tests.
 - Une facture dont le marquage payé a été annulé (s09 AC4) redevient « en retard » et reprend ses relances au rythme de AC2, calculé depuis sa dernière relance.
 - La tâche parcourt tous les domaines mais chaque relance reste dans son domaine (pas de mélange d'expéditeur/données).
 - Texte fixe, pas de modèle éditable (PRD hors périmètre).
@@ -319,7 +324,8 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, e-mail et téléphone de contact du domaine saisis en s05) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande non annulée, son dernier rappel, ou à défaut des deux sa date de création.
 - [ ] AC2 — Un client à la fréquence « aucune » ne reçoit aucun rappel.
-- [ ] AC3 — Deux exécutions de la tâche le même jour n'envoient pas deux fois le même rappel.
+- [ ] AC3 — Deux exécutions de la tâche le même jour n'envoient pas deux fois le même rappel ; un rappel en échec est inscrit en échec, ne compte pas comme dernier rappel et est retenté au passage suivant.
+- [ ] AC6 — « Chaque mois » signifie le même jour du mois suivant (mois calendaire ; un jour absent du mois tombe sur son dernier jour).
 - [ ] AC4 — Chaque rappel est inscrit dans l'historique des envois du client (type « rappel de commande »), visible sur sa page de modification.
 - [ ] AC5 — Un changement de fréquence s'applique à partir du prochain passage de la tâche.
 
@@ -491,7 +497,8 @@ s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-m
 
 ### Agentic notes
 - Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03.
-- Pas d'agent sans taux (s13 AC8, décision du 2026-12-04) : aucune facture d'agent n'est émise sans taux, donc pas de cas « taux absent » à gérer.
+- Pas d'agent sans taux (s13 AC8, décision du 2026-12-04).
+- Factures d'agent émises avant la livraison de s18 : elles n'ont pas de taux figé ; s18 leur applique le taux actuel de l'agent. Cas sans effet réel : toutes les stories sont livrées avant l'usage par le vigneron.
 - AC8 : le retrait supprime l'appartenance ; le taux figé et la commission sont donc portés par la facture, pas relus sur l'appartenance.
 - Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
