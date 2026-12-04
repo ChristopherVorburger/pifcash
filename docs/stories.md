@@ -10,6 +10,8 @@ Invariants transverses, posés par s01 et respectés par chaque story suivante (
 - **Autorisation refusée par défaut** : chaque action serveur déclare les rôles autorisés ; un rôle non listé est refusé (403), même si l'écran ne propose pas l'action. Jusqu'à s14/s15, seul le rôle vigneron est autorisé partout.
 - **Français et euro uniquement**, montants stockés en centimes (entiers), jamais en flottant.
 
+Décisions humaines du 2026-12-03 (revue des stories) : fréquences de rappel fermées ; marquage payé annulable et tracé ; l'agent modifie les clients ; le comptable marque payé et annule ce marquage ; commission sur le HT au taux de l'émission ; rappel de commande compté depuis la dernière commande, le dernier rappel ou la création du client ; retrait d'un membre et révocation d'invitation ajoutés ; mot de passe oublié ajouté au PRD avant la mise en production.
+
 ---
 
 ## Story s01-signup-domain — Inscription du vigneron et création de son domaine
@@ -23,7 +25,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Une inscription valide (e-mail, mot de passe, nom du domaine) crée le compte, crée le domaine, rattache le compte au domaine avec le rôle vigneron et ouvre une session.
 - [ ] AC2 — Une inscription avec un e-mail déjà utilisé est refusée avec un message, et ne crée ni compte ni domaine.
-- [ ] AC3 — Une inscription avec un mot de passe ne respectant pas la politique minimale est refusée avec un message par champ, sans rien persister.
+- [ ] AC3 — Un mot de passe de moins de 12 caractères est refusé avec un message sur le champ, sans rien persister ; aucune règle de composition (majuscule, chiffre, symbole) n'est imposée.
 - [ ] AC4 — La connexion avec des identifiants valides ouvre une session ; avec des identifiants invalides, elle est refusée avec un message unique qui ne révèle pas si l'e-mail existe.
 - [ ] AC5 — La déconnexion invalide la session : une requête ultérieure avec l'ancienne session est rejetée.
 - [ ] AC6 — Une page du domaine demandée sans session redirige vers la connexion.
@@ -32,10 +34,11 @@ Source: docs/prd.md
 Aucune (première story ; s'appuie sur la fondation posée par `/ztp-architect`).
 
 ### Agentic notes
-- Pose les deux invariants transverses (isolation par domaine, refus par défaut) : modèle compte ↔ domaine via une appartenance portant le rôle (vigneron | agent | comptable), car un compte aura plusieurs domaines (s16). Ne pas mettre le rôle sur le compte.
+- Pose les deux invariants transverses (isolation par domaine, refus par défaut) : modèle compte ↔ domaine via une appartenance portant le rôle (vigneron | agent | comptable), car un compte aura plusieurs domaines (s17). Ne pas mettre le rôle sur le compte.
+- Politique de mot de passe (AC3) : longueur plutôt que composition, à confirmer en research sur les recommandations ANSSI/NIST en vigueur ; prévoir une longueur maximale raisonnable contre les abus de hachage.
 - Mot de passe : hachage avec un algorithme adapté (argon2id / bcrypt selon la doc de la lib retenue), jamais en clair ni en log. Limitation des tentatives de connexion recommandée (exposé sur Internet).
 - Cookies de session `HttpOnly`, `Secure`, `SameSite`. Protection CSRF selon le framework choisi.
-- Réinitialisation de mot de passe : absente du PRD, ne pas l'ajouter ici.
+- La réinitialisation du mot de passe est livrée par s08 : prévoir dès ici de pouvoir invalider toutes les sessions d'un compte.
 - RGPD : ne collecter que e-mail, mot de passe, nom du domaine.
 
 ---
@@ -84,8 +87,8 @@ Source: docs/prd.md
 s01-signup-domain
 
 ### Agentic notes
-- Liste des fréquences : hypothèse de cadrage (le PRD cite « chaque semaine ou toutes les deux semaines » en exemple). À confirmer en stories-review.
 - SIREN client optionnel : la réforme de facturation peut le rendre obligatoire sur les factures B2B — vérifier en research de s06 ; le champ existe déjà ici.
+- La date de création du client est conservée : elle sert de point de départ au premier rappel de commande (s12).
 - RGPD : ne stocker que les champs listés. Pas de suppression physique d'un client facturé (factures immuables) ; archivage si besoin.
 - Les clients sont partagés entre le vigneron et ses agents (brief) : ils appartiennent au domaine, pas à leur auteur.
 
@@ -112,7 +115,7 @@ s02-catalog, s03-clients
 
 ### Agentic notes
 - Piège : décompte du stock en transaction avec verrou ou décrément conditionnel (AC5), pas lecture-puis-écriture.
-- L'auteur (compte) est stocké sur la commande : il sert à « ses propres commandes » (s14) et aux commissions (s17).
+- L'auteur (compte) est stocké sur la commande : il sert à « ses propres commandes » (s14) et aux commissions (s18).
 - Statut « facturée » posé par s06 ; une commande facturée n'est plus annulable (pas d'avoir, PRD hors périmètre).
 - Client et vins de la commande doivent appartenir au domaine actif : vérifier côté serveur, pas seulement dans les listes déroulantes.
 
@@ -189,15 +192,42 @@ s06-issue-invoice
 ### Agentic notes
 - Risque (4) : première intégration externe. Service d'e-mail transactionnel choisi par `/ztp-architect` (budget de quelques euros/mois, UE de préférence). Clé d'API uniquement en variable d'environnement, jamais versionnée.
 - Délivrabilité : domaine d'envoi avec SPF, DKIM, DMARC — prérequis de déploiement (docs/deployment.md), pas du code. En test, adaptateur d'e-mail factice ; aucun envoi réel.
-- L'historique des envois est la source du critère de succès « chaque facture en retard a reçu au moins une relance » : il sera réutilisé par s10 et s11, le concevoir générique (type d'envoi, cible).
+- L'historique des envois est la source du critère de succès « chaque facture en retard a reçu au moins une relance » : il sera réutilisé par s11 et s12, le concevoir générique (type d'envoi, cible).
 - Envoi hors de la transaction d'émission (AC3) ; pas d'en-tête injectable depuis les données client.
+- L'adaptateur d'e-mail est réutilisé par s08 (mot de passe oublié) et s13 (invitations).
 
 ---
 
-## Story s08-payment-tracking — Suivi du paiement des factures
+## Story s08-password-reset — Mot de passe oublié
 Source: docs/prd.md
 
-**As a** vigneron **I want** voir l'échéance de chaque facture, la marquer payée et repérer celles en retard **so that** je sais qui me doit de l'argent.
+**As a** utilisateur (vigneron, agent ou comptable) **I want** réinitialiser mon mot de passe depuis un lien reçu par e-mail **so that** je ne reste pas bloqué hors de mon compte.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Une demande de réinitialisation pour un e-mail inscrit envoie à cette adresse un lien de réinitialisation ; la réponse affichée est identique que l'e-mail soit inscrit ou non, et aucun e-mail ne part pour une adresse inconnue.
+- [ ] AC2 — Depuis un lien valide, l'utilisateur choisit un nouveau mot de passe (même politique que s01 AC3) : le nouveau mot de passe permet la connexion, l'ancien est refusé.
+- [ ] AC3 — Un lien déjà utilisé, expiré (au-delà de la durée de validité fixée en plan, 1 heure au plus) ou au jeton altéré est refusé avec un même message.
+- [ ] AC4 — Après une réinitialisation, toutes les sessions ouvertes du compte sont invalidées.
+- [ ] AC5 — Une nouvelle demande rend inutilisable le lien envoyé par la demande précédente.
+
+### Dependencies
+s01-signup-domain, s07-send-invoice-email
+
+### Agentic notes
+- Sécurité (exposé sur Internet) : jeton aléatoire cryptographique, stocké haché, à usage unique, durée courte ; comparaison en temps constant ; jamais dans les logs. Limiter le nombre de demandes par adresse et par IP.
+- AC1 : pas d'énumération de comptes, y compris par le temps de réponse (envoi asynchrone ou temps homogène).
+- Le mécanisme de jeton (génération, hachage, usage unique, expiration) sera réutilisé par s13 (invitations) : le concevoir générique, sans en faire une story à part.
+- Texte d'e-mail fixe (PRD : pas de modèle éditable).
+
+---
+
+## Story s09-payment-tracking — Suivi du paiement des factures
+Source: docs/prd.md
+
+**As a** vigneron **I want** voir l'échéance de chaque facture, la marquer payée, corriger un marquage fait par erreur et repérer celles en retard **so that** je sais qui me doit de l'argent.
 
 ### Complexity
 3
@@ -206,21 +236,23 @@ Source: docs/prd.md
 - [ ] AC1 — La liste des factures affiche numéro, client, montant TTC, date d'émission, échéance et statut (à payer, en retard, payée).
 - [ ] AC2 — Une facture non payée dont l'échéance est dépassée (date du jour > échéance) a le statut « en retard » ; le jour de l'échéance elle est encore « à payer ».
 - [ ] AC3 — Le vigneron marque une facture payée avec une date de paiement (non antérieure à l'émission, non future) ; elle passe au statut « payée ».
-- [ ] AC4 — Une facture payée ne peut plus repasser à « à payer » ni changer de date de paiement.
-- [ ] AC5 — La liste se filtre par statut.
+- [ ] AC4 — Le vigneron annule le marquage payé d'une facture : sa date de paiement est effacée et elle reprend le statut « à payer » ou « en retard » selon son échéance.
+- [ ] AC5 — Chaque marquage payé et chaque annulation est inscrit dans l'historique de la facture (action, auteur, date, date de paiement concernée).
+- [ ] AC6 — La liste se filtre par statut.
 
 ### Dependencies
 s06-issue-invoice
 
 ### Agentic notes
-- « En retard » se calcule à partir de l'échéance et de la date du jour (fuseau Europe/Paris), pas un état stocké qui pourrait dériver. Tester avec une horloge injectée.
+- « En retard » se calcule à partir de l'échéance et de la date du jour (fuseau Europe/Paris), pas un état stocké qui pourrait dériver. Tester avec une horloge injectée. Conséquence voulue : après une annulation (AC4), une facture en retard redevient éligible aux relances (s11) sans code dédié.
 - Pas de paiement partiel (PRD hors périmètre) : payée ou non payée.
-- La date de paiement alimente la mesure de l'hypothèse (délai émission → paiement) et les commissions (s17).
-- Retour à « non payée » (AC4) : décision de cadrage pour garder la mesure fiable ; à confirmer en stories-review.
+- La date de paiement alimente la mesure de l'hypothèse (délai émission → paiement) et les commissions (s18). L'historique (AC5) garde la mesure honnête : une correction reste visible.
+- Une confirmation avant de marquer payée est bienvenue côté écran, mais n'est pas un critère.
+- Le comptable obtiendra les mêmes actions en s15.
 
 ---
 
-## Story s09-invoice-export — Export des factures
+## Story s10-invoice-export — Export des factures
 Source: docs/prd.md
 
 **As a** vigneron **I want** exporter mes factures d'une période **so that** je les transmets à ma comptabilité.
@@ -235,7 +267,7 @@ Source: docs/prd.md
 - [ ] AC4 — Une période sans facture produit un export vide avec en-têtes, sans erreur.
 
 ### Dependencies
-s08-payment-tracking
+s09-payment-tracking
 
 ### Agentic notes
 - CSV lisible par un tableur français : séparateur `;`, encodage UTF-8 avec BOM, montants en euros avec virgule décimale — à valider en research.
@@ -244,7 +276,7 @@ s08-payment-tracking
 
 ---
 
-## Story s10-overdue-reminders — Relances automatiques des factures impayées
+## Story s11-overdue-reminders — Relances automatiques des factures impayées
 Source: docs/prd.md
 
 **As a** vigneron **I want** que les factures en retard soient relancées automatiquement par e-mail **so that** je n'ai plus à relancer moi-même.
@@ -261,17 +293,18 @@ Source: docs/prd.md
 - [ ] AC6 — Un échec d'envoi pour une facture n'empêche pas les relances des autres factures et est inscrit en échec dans l'historique.
 
 ### Dependencies
-s07-send-invoice-email, s08-payment-tracking
+s07-send-invoice-email, s09-payment-tracking
 
 ### Agentic notes
-- Risque (4) : c'est l'hypothèse du produit. Mécanisme de tâche planifiée choisi par `/ztp-architect` (cron, worker, file) ; le concevoir réutilisable par s11.
+- Risque (4) : c'est l'hypothèse du produit. Mécanisme de tâche planifiée choisi par `/ztp-architect` (cron, worker, file) ; le concevoir réutilisable par s12.
 - Idempotence (AC4) : décider à partir de l'historique des envois, pas d'un drapeau en mémoire. Horloge injectable pour les tests.
+- Une facture dont le marquage payé a été annulé (s09 AC4) redevient « en retard » et reprend ses relances au rythme de AC2, calculé depuis sa dernière relance.
 - La tâche parcourt tous les domaines mais chaque relance reste dans son domaine (pas de mélange d'expéditeur/données).
 - Texte fixe, pas de modèle éditable (PRD hors périmètre).
 
 ---
 
-## Story s11-order-reminders — Rappels de commande automatiques
+## Story s12-order-reminders — Rappels de commande automatiques
 Source: docs/prd.md
 
 **As a** vigneron **I want** que chaque restaurant reçoive un rappel de commande selon sa fréquence **so that** il recommande sans que j'aie à le solliciter.
@@ -280,23 +313,23 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, contact du domaine) dès que la période de sa fréquence est écoulée depuis son dernier rappel ou sa dernière commande, la plus récente des deux.
+- [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, contact du domaine) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande, son dernier rappel, ou à défaut des deux sa date de création.
 - [ ] AC2 — Un client à la fréquence « aucune » ne reçoit aucun rappel.
 - [ ] AC3 — Deux exécutions de la tâche le même jour n'envoient pas deux fois le même rappel.
 - [ ] AC4 — Chaque rappel est inscrit dans l'historique des envois du client (type « rappel de commande »), visible sur sa fiche.
 - [ ] AC5 — Un changement de fréquence s'applique à partir du prochain passage de la tâche.
 
 ### Dependencies
-s03-clients, s10-overdue-reminders
+s03-clients, s11-overdue-reminders
 
 ### Agentic notes
-- Risque (4) : réutiliser le mécanisme de tâche planifiée et l'historique des envois de s10, pas un second système.
-- Règle « dernière commande ou dernier rappel » (AC1) : hypothèse de cadrage pour ne pas solliciter un restaurant qui vient de commander ; à confirmer en stories-review.
+- Risque (4) : réutiliser le mécanisme de tâche planifiée et l'historique des envois de s11, pas un second système.
+- AC1, exemple : client créé le 1er, fréquence hebdomadaire, sans commande → rappel le 8 ; s'il commande le 5, prochain rappel le 12.
 - Pas de lien de désinscription demandé par le PRD ; à vérifier en research (e-mail B2B à un client existant) et remonter si nécessaire.
 
 ---
 
-## Story s12-invite-member — Invitation d'un agent ou d'un comptable
+## Story s13-invite-member — Invitation d'un agent ou d'un comptable
 Source: docs/prd.md
 
 **As a** vigneron **I want** inviter un agent ou un comptable par e-mail **so that** il crée son compte et rejoint mon domaine.
@@ -305,26 +338,78 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Le vigneron invite une adresse e-mail avec le rôle agent ou comptable : un e-mail contenant un lien d'invitation part à cette adresse et l'invitation apparaît « en attente » dans la liste des membres.
-- [ ] AC2 — Depuis le lien, une personne sans compte crée son compte (e-mail imposé par l'invitation, mot de passe) ; elle est rattachée au domaine avec le rôle prévu et sa session s'ouvre.
+- [ ] AC1 — Le vigneron invite une adresse e-mail avec le rôle agent ou comptable : un e-mail contenant un lien d'invitation part à cette adresse et l'invitation apparaît dans la liste des invitations en attente du domaine (adresse, rôle, date d'envoi).
+- [ ] AC2 — Depuis le lien, une personne sans compte crée son compte (e-mail imposé par l'invitation, mot de passe selon s01 AC3) ; elle est rattachée au domaine avec le rôle prévu, sa session s'ouvre et l'invitation quitte la liste des invitations en attente.
 - [ ] AC3 — Un lien déjà utilisé est refusé.
 - [ ] AC4 — Un lien expiré (au-delà de la durée de validité fixée en plan, 7 jours au plus) est refusé.
 - [ ] AC5 — Un lien au jeton altéré ou inconnu est refusé, avec le même message que AC3/AC4.
-- [ ] AC6 — Le vigneron révoque une invitation en attente : son lien est ensuite refusé.
-- [ ] AC7 — Seul un vigneron du domaine peut inviter ou révoquer ; la demande d'un autre rôle est refusée côté serveur.
+- [ ] AC6 — Le vigneron révoque une invitation depuis la liste des invitations en attente : elle en disparaît et son lien est ensuite refusé.
+- [ ] AC7 — Seul un vigneron du domaine peut inviter, voir les invitations ou révoquer ; la demande d'un autre rôle est refusée côté serveur.
 
 ### Dependencies
-s01-signup-domain, s07-send-invoice-email
+s01-signup-domain, s08-password-reset
 
 ### Agentic notes
-- Risque (4) : sécurité. Jeton aléatoire cryptographique, stocké haché, à usage unique, durée limitée ; comparaison en temps constant. Ne jamais logger le jeton.
+- Risque (4) : sécurité. Réutiliser le mécanisme de jeton de s08 (aléatoire cryptographique, stocké haché, usage unique, expiration, comparaison en temps constant). Ne jamais logger le jeton.
+- Cette story livre l'écran des invitations (liste en attente + révocation) ; la liste des membres actifs et leur retrait arrivent avec s16.
 - Le membre rejoint avec son rôle, mais tant que s14/s15 ne sont pas livrées, le refus par défaut lui interdit toute action métier : c'est attendu, pas un bug.
-- Invitation d'une adresse ayant déjà un compte : traitée par s16, pas ici (ici, refuser proprement ou renvoyer vers la connexion, selon le plan).
+- Invitation d'une adresse ayant déjà un compte : traitée par s17, pas ici (ici, refuser proprement ou renvoyer vers la connexion, selon le plan).
 - Réutilise l'adaptateur d'e-mail de s07.
 
 ---
 
-## Story s13-members-list — Membres du domaine
+## Story s14-agent-role — Droits de l'agent commercial
+Source: docs/prd.md
+
+**As a** agent commercial **I want** consulter le catalogue, gérer les clients, ajouter des commandes et voir mes commandes **so that** je vends pour le domaine sans toucher à ce qui ne me revient pas.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un agent consulte le catalogue du domaine (vins, prix, stock) mais toute modification de prix, de stock ou de vin est refusée côté serveur.
+- [ ] AC2 — Un agent voit la liste des clients du domaine, en ajoute et modifie leurs coordonnées, leur e-mail de facturation et leur fréquence de rappel.
+- [ ] AC3 — Un agent crée une commande pour un client du domaine ; elle lui est attribuée et le stock est décompté comme pour le vigneron.
+- [ ] AC4 — Un agent ne voit que ses propres commandes ; l'accès direct à la commande d'un autre auteur est refusé.
+- [ ] AC5 — Un agent ne peut ni émettre, ni consulter, ni exporter de facture, ni marquer une facture payée, ni gérer les membres, les invitations ou les informations du domaine.
+
+### Dependencies
+s04-orders, s13-invite-member
+
+### Agentic notes
+- Risque (4) : faille d'autorisation. Les droits se testent sur les actions serveur (requête directe), pas sur la présence d'un bouton. Un test par critère, chacun sur une action représentative, plus la revue du tableau des droits.
+- Écrire la matrice rôle × action une seule fois (un endroit), consultée par chaque action.
+- Clients partagés entre vigneron et agents (brief, PRD) : l'agent modifie tout client du domaine, pas seulement ceux qu'il a créés. Conserver l'auteur de la dernière modification d'un client est recommandé (un e-mail de facturation modifié change la destination des factures), sans en faire un critère.
+- Annulation d'une commande par l'agent : non prévue (refusée par défaut).
+
+---
+
+## Story s15-accountant-role — Droits du comptable
+Source: docs/prd.md
+
+**As a** comptable **I want** consulter et exporter les factures du domaine et en suivre le paiement **so that** je tiens la facturation sans toucher aux ventes.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
+- [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
+- [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
+- [ ] AC4 — Un comptable n'a aucun accès aux commandes ni aux clients : lecture comme écriture sont refusées côté serveur.
+- [ ] AC5 — Un comptable ne peut ni émettre une facture, ni modifier le catalogue, les membres, les invitations ou les informations du domaine.
+
+### Dependencies
+s10-invoice-export, s13-invite-member, s14-agent-role
+
+### Agentic notes
+- Étend la matrice rôle × action posée par s14 ; aucun nouveau mécanisme.
+- La liste des factures affiche le nom du client (donnée de facture figée), ce qui n'est pas un accès à la fiche client (AC4).
+- L'historique de paiement (s09 AC5) indique l'auteur : vigneron ou comptable.
+
+---
+
+## Story s16-members-list — Membres du domaine
 Source: docs/prd.md
 
 **As a** vigneron **I want** voir les membres de mon domaine et retirer l'accès de l'un d'eux **so that** je contrôle qui travaille sur mon domaine.
@@ -333,70 +418,23 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Le vigneron voit la liste des membres du domaine (e-mail, rôle) et des invitations en attente.
-- [ ] AC2 — Le vigneron retire un agent ou un comptable : ses requêtes suivantes sur ce domaine sont refusées, ses commandes passées restent attribuées à son nom.
-- [ ] AC3 — Le vigneron ne peut pas se retirer lui-même s'il est le seul vigneron du domaine.
+- [ ] AC1 — Le vigneron voit la liste des membres actifs du domaine (e-mail, rôle).
+- [ ] AC2 — Le vigneron retire un agent : l'agent, qui pouvait créer une commande avant le retrait, voit ses requêtes suivantes sur ce domaine refusées ; ses commandes passées restent attribuées à son nom.
+- [ ] AC3 — Le vigneron retire un comptable : le comptable, qui pouvait consulter les factures avant le retrait, voit ses requêtes suivantes sur ce domaine refusées.
+- [ ] AC4 — Le vigneron ne peut pas être retiré du domaine.
+- [ ] AC5 — Seul un vigneron du domaine peut voir la liste des membres ou retirer un membre.
 
 ### Dependencies
-s12-invite-member
+s13-invite-member, s14-agent-role, s15-accountant-role
 
 ### Agentic notes
-- Le retrait supprime l'appartenance, pas le compte (l'agent peut avoir d'autres domaines, s16).
-- Le PRD dit « il invite les autres personnes » sans parler de retrait ; ce retrait est l'inverse minimal nécessaire à la sécurité d'un espace partagé — à confirmer en stories-review.
+- Le retrait supprime l'appartenance, pas le compte (l'agent peut avoir d'autres domaines, s17).
+- Le retrait doit prendre effet sur les sessions déjà ouvertes : le rôle est relu à chaque requête, pas mis en cache dans la session.
+- Ajout au PRD validé par l'humain le 2026-12-03 : l'inverse minimal de l'invitation, pour la sécurité d'un espace partagé.
 
 ---
 
-## Story s14-agent-role — Droits de l'agent commercial
-Source: docs/prd.md
-
-**As a** agent commercial **I want** consulter le catalogue, ajouter des clients et des commandes et voir mes commandes **so that** je vends pour le domaine sans toucher à ce qui ne me revient pas.
-
-### Complexity
-4
-
-### Acceptance criteria
-- [ ] AC1 — Un agent consulte le catalogue du domaine (vins, prix, stock) mais toute modification de prix, de stock ou de vin est refusée côté serveur.
-- [ ] AC2 — Un agent voit la liste des clients du domaine et en ajoute ; la modification d'un client lui est refusée.
-- [ ] AC3 — Un agent crée une commande pour un client du domaine ; elle lui est attribuée et le stock est décompté comme pour le vigneron.
-- [ ] AC4 — Un agent ne voit que ses propres commandes ; l'accès direct à la commande d'un autre auteur est refusé.
-- [ ] AC5 — Un agent ne peut ni émettre, ni consulter, ni exporter de facture, ni marquer une facture payée, ni gérer les membres ou les informations du domaine.
-
-### Dependencies
-s04-orders, s12-invite-member
-
-### Agentic notes
-- Risque (4) : faille d'autorisation. Les droits se testent sur les actions serveur (requête directe), pas sur la présence d'un bouton. Un test par interdiction n'est pas requis : un test par critère, chacun sur une action représentative, plus la revue du tableau des droits.
-- Écrire la matrice rôle × action une seule fois (un endroit), consultée par chaque action.
-- Clients partagés entre vigneron et agents (brief) ; l'interdiction de modifier un client (AC2) est une hypothèse de cadrage, à confirmer en stories-review.
-- Annulation d'une commande par l'agent : non prévue (refusée par défaut).
-
----
-
-## Story s15-accountant-role — Droits du comptable
-Source: docs/prd.md
-
-**As a** comptable **I want** consulter et exporter les factures du domaine **so that** je tiens la comptabilité sans toucher aux ventes.
-
-### Complexity
-3
-
-### Acceptance criteria
-- [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
-- [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
-- [ ] AC3 — Un comptable n'a aucun accès aux commandes ni aux clients : lecture comme écriture sont refusées côté serveur.
-- [ ] AC4 — Un comptable ne peut ni émettre une facture, ni la marquer payée, ni modifier le catalogue, les membres ou les informations du domaine.
-
-### Dependencies
-s09-invoice-export, s12-invite-member, s14-agent-role
-
-### Agentic notes
-- Étend la matrice rôle × action posée par s14 ; aucun nouveau mécanisme.
-- La liste des factures affiche le nom du client (donnée de facture figée), ce qui n'est pas un accès à la fiche client (AC3).
-- Marquer payée : réservé au vigneron selon le PRD (« consulte et exporte ») — à confirmer en stories-review.
-
----
-
-## Story s16-multi-domain — Compte rattaché à plusieurs domaines
+## Story s17-multi-domain — Compte rattaché à plusieurs domaines
 Source: docs/prd.md
 
 **As a** agent multicartes **I want** rejoindre plusieurs domaines avec un seul compte et choisir celui sur lequel je travaille **so that** je n'ai qu'un identifiant et les données de chaque domaine restent séparées.
@@ -407,22 +445,23 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Une personne déjà inscrite qui ouvre un lien d'invitation valide se connecte avec son compte existant et est rattachée au nouveau domaine avec le rôle prévu, sans créer de second compte.
 - [ ] AC2 — Un compte rattaché à plusieurs domaines choisit son domaine actif à la connexion et peut en changer ensuite.
-- [ ] AC3 — Toutes les données affichées (catalogue, clients, commandes, factures, commissions) sont celles du domaine actif uniquement.
+- [ ] AC3 — Toutes les données affichées (catalogue, clients, commandes, factures) sont celles du domaine actif uniquement.
 - [ ] AC4 — Une requête qui désigne un objet d'un autre domaine que le domaine actif est refusée, même si le compte est membre de cet autre domaine.
 - [ ] AC5 — Le choix d'un domaine dont le compte n'est pas membre (ou plus membre) est refusé.
 - [ ] AC6 — Les droits appliqués sont ceux du rôle dans le domaine actif (ex. vigneron sur A, agent sur B).
 
 ### Dependencies
-s12-invite-member, s14-agent-role
+s13-invite-member, s14-agent-role, s16-members-list
 
 ### Agentic notes
 - Risque (4) : isolation multi-tenant pour un utilisateur légitime de plusieurs domaines. Le domaine actif est vérifié côté serveur à chaque requête contre les appartenances du compte ; ne jamais faire confiance à un identifiant de domaine envoyé par le client sans ce contrôle.
 - AC1 : l'invitation est liée à une adresse e-mail ; vérifier que le compte connecté correspond à cette adresse.
-- Le refus par défaut et le filtre par domaine existent depuis s01 : cette story ajoute la pluralité, pas l'isolation.
+- AC5 « plus membre » s'appuie sur le retrait livré par s16.
+- Le refus par défaut et le filtre par domaine existent depuis s01 : cette story ajoute la pluralité, pas l'isolation. Les commissions du domaine actif sont couvertes par s18.
 
 ---
 
-## Story s17-commissions — Commissions des agents
+## Story s18-commissions — Commissions des agents
 Source: docs/prd.md
 
 **As a** vigneron **I want** fixer un taux de commission par agent et voir ce qui revient à chacun **so that** je sais ce que je dois à mes agents, et eux aussi.
@@ -434,15 +473,17 @@ Source: docs/prd.md
 - [ ] AC1 — Le vigneron fixe pour chaque agent de son domaine un taux unique (pourcentage entre 0 et 100, deux décimales au plus) ; un taux hors bornes est refusé.
 - [ ] AC2 — Chaque facture issue d'une commande d'un agent porte une commission = total HT × taux de l'agent au moment de l'émission, arrondie au centime.
 - [ ] AC3 — La commission est « en attente » tant que la facture n'est pas payée et devient « due » quand elle est marquée payée.
-- [ ] AC4 — Un changement de taux ne modifie pas les commissions des factures déjà émises.
-- [ ] AC5 — Un agent voit uniquement ses commissions du domaine actif (factures, montants, statut, total dû) ; le vigneron voit celles de tous les agents de son domaine.
-- [ ] AC6 — Une commande saisie par le vigneron ne génère aucune commission.
+- [ ] AC4 — L'annulation du marquage payé d'une facture repasse sa commission « en attente ».
+- [ ] AC5 — Un changement de taux ne modifie pas les commissions des factures déjà émises.
+- [ ] AC6 — Un agent voit uniquement ses commissions du domaine actif (factures, montants, statut, total dû) ; le vigneron voit celles de tous les agents de son domaine.
+- [ ] AC7 — Une commande saisie par le vigneron ne génère aucune commission.
 
 ### Dependencies
-s08-payment-tracking, s14-agent-role, s16-multi-domain
+s09-payment-tracking, s14-agent-role, s17-multi-domain
 
 ### Agentic notes
-- Assiette HT et taux figé à l'émission (AC2, AC4) : hypothèses de cadrage, à confirmer en stories-review.
+- Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03.
+- Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
 - L'outil ne verse rien (PRD hors périmètre) : pas de statut « versée ».
 - L'agent voit des montants de factures via ses commissions, mais pas les factures elles-mêmes (s14 AC5).

@@ -12,8 +12,8 @@ Ce que ça lui coûte : plusieurs déplacements par an à Paris (transport, héb
 Chaque domaine a son propre espace, et les rôles sont attribués par domaine. Tous utilisent l'outil depuis un ordinateur ou depuis le navigateur de leur téléphone.
 
 - **Le vigneron** crée son compte et son domaine, qu'il administre : catalogue (stock, prix), clients, commandes, factures, paiements, export, commissions. Il invite les autres personnes.
-- **L'agent commercial**, multicartes, a un seul compte rattaché à plusieurs domaines. Pour chaque domaine, il consulte le catalogue, ajoute des clients et des commandes et voit ses commandes et ses commissions. Il ne modifie ni le stock ni les prix. Les données de chaque domaine restent séparées.
-- **Le comptable**, optionnel, consulte et exporte les factures du domaine, sans toucher aux commandes ni aux clients. Sans comptable, le vigneron fait lui-même ces opérations.
+- **L'agent commercial**, multicartes, a un seul compte rattaché à plusieurs domaines. Pour chaque domaine, il consulte le catalogue, ajoute et modifie des clients, ajoute des commandes et voit ses commandes et ses commissions. Il ne modifie ni le stock ni les prix. Les données de chaque domaine restent séparées.
+- **Le comptable**, optionnel, consulte et exporte les factures du domaine et en suit le paiement (marquer payée, annuler ce marquage), sans toucher aux commandes ni aux clients. Sans comptable, le vigneron fait lui-même ces opérations.
 - **Le restaurateur**, destinataire sans compte. Il ne reçoit que des e-mails : factures, rappels de commande, relances d'impayés. Il a déjà trop de choses à gérer pour adopter un outil de plus.
 - Premier utilisateur réel : un ami vigneron, qui l'utilise gratuitement. L'ouverture à d'autres domaines se décidera plus tard.
 
@@ -36,16 +36,17 @@ None
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
 | Inscription du vigneron, création de son domaine, connexion | 3 | Authentification et création de l'espace du domaine |
+| Mot de passe oublié : réinitialisation par un lien reçu par e-mail | 3 | Jeton à usage unique et à durée limitée (sécurité), réutilise l'envoi d'e-mails. Ajouté avant la mise en production : sans lui, un utilisateur qui oublie son mot de passe est bloqué |
 | Catalogue : vins, prix, stock | 2 | Formulaire, persistance, liste |
 | Clients restaurants : coordonnées, e-mail de facturation, fréquence de rappel de commande | 2 | Formulaire, persistance, liste |
 | Commandes : saisie par le vigneron ou un agent pour un client, attribuée à son auteur, décompte du stock | 3 | Plusieurs états, règles de stock |
 | Facture PDF générée depuis la commande (mentions légales obligatoires, numérotation continue) et envoyée par e-mail au restaurant | 4 | Génération de fichier et intégration e-mail. Garde sa place : la facture envoyée est le point de départ de l'hypothèse |
-| Suivi du paiement : échéance, marquer payée, statut en retard | 3 | États et règle d'échéance |
+| Suivi du paiement : échéance, marquer payée, annuler un marquage payé fait par erreur, statut en retard | 3 | États et règle d'échéance |
 | Relances automatiques des factures impayées après l'échéance | 4 | Tâche planifiée et e-mail. Garde sa place : c'est l'hypothèse elle-même |
 | Rappels de commande automatiques au restaurant, selon une fréquence réglable par client (par exemple chaque semaine ou toutes les deux semaines) | 4 | Tâche planifiée et e-mail. Garde sa place : brique « tâches asynchrones » du brief, sur le même mécanisme que les relances |
 | Export des factures par le vigneron ou le comptable | 2 | Export simple |
 | Invitations par e-mail : le vigneron invite un agent ou un comptable ; l'invité crée son compte (ou utilise un compte existant) depuis le lien reçu, puis se connecte | 4 | Intégration e-mail, jeton d'invitation à usage unique et à durée limitée (sécurité), rattachement d'un compte existant à un nouveau domaine |
-| Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute clients et commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
+| Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute et modifie les clients, ajoute des commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, marque une facture payée ou annule ce marquage, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
 | Agent multi-domaines : un seul compte rattaché à plusieurs domaines, l'agent choisit le domaine sur lequel il travaille, données de chaque domaine séparées | 4 | Isolation multi-tenant qui tient même pour un utilisateur légitime de plusieurs domaines, domaine actif vérifié sur chaque requête. Pas un 5 : ni temps réel ni système externe |
 | Commissions : le vigneron fixe un taux unique par agent pour son domaine ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
 
@@ -83,7 +84,7 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Le choix du stack et de l'hébergeur revient à `/ztp-architect`.
 
 ## Success criteria
-1. Les 13 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
+1. Les 14 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
 2. Point de départ : avant la mise en production, le délai moyen de paiement est mesuré sur ses 10 à 20 dernières factures.
 3. Sur 3 mois d'usage réel :
    - 100 % de ses factures aux restaurants passent par PifCash ;
