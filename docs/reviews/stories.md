@@ -1,62 +1,72 @@
-# Revue des stories : PifCash
+# Revue des stories — PifCash
 
-> Revue à froid de `docs/stories.md` au regard de `docs/prd.md`. Chaque problème est classé critical, major ou minor.
+> Revue à froid de `docs/stories.md` par rapport à `docs/prd.md` et aux intents acceptés liés. Chaque problème est classé : critical / major / minor.
 
-Sources relues : `docs/prd.md` au commit 7c7867d (main) et `docs/stories.md` au commit 75c8b6f (main). Aucune intent n'est liée : les 17 stories ont toutes `Source: docs/prd.md`. `docs/brief.md` a servi de contexte seulement, le PRD prime sur lui.
+Sources revues : `docs/prd.md` et `docs/stories.md` au commit `1659149` sur `main`. Aucun intent lié : chaque story a pour Source `docs/prd.md`. `docs/brief.md` n'a servi que de contexte. Aucune source inaccessible.
 
 ## Couverture du périmètre
 | Fonctionnalité du PRD | Couverte par | OK ? |
 |---|---|---|
-| Inscription du vigneron, création du domaine, connexion | s01-signup-domain | ✅ |
-| Catalogue : vins, prix, stock | s02-catalog | ✅ |
-| Clients restaurants : coordonnées, e-mail de facturation, fréquence de rappel | s03-clients | ✅ |
-| Commandes saisies par le vigneron ou l'agent, attribuées à leur auteur, décompte du stock | s04-orders (vigneron), s14-agent-role AC3 (agent) | ✅ |
-| Facture PDF (mentions légales, numérotation continue) envoyée par e-mail | s05-domain-legal-info, s06-issue-invoice, s07-send-invoice-email | ✅ |
-| Suivi du paiement : échéance, marquer payée, en retard | s08-payment-tracking (échéance posée par s05/s06) | ✅ |
-| Relances automatiques des impayés | s10-overdue-reminders | ✅ |
-| Rappels de commande automatiques, fréquence réglable par client | s03 (réglage), s11-order-reminders | ✅ |
-| Export des factures par le vigneron ou le comptable | s09-invoice-export, s15-accountant-role AC2 | ✅ |
-| Invitations par e-mail (nouveau compte ou compte existant), jeton à usage unique et durée limitée | s12-invite-member (nouveau compte), s16-multi-domain AC1 (compte existant) | ✅ |
-| Rôles par domaine : vigneron, agent, comptable, appliqués côté serveur | invariant posé par s01, s14-agent-role, s15-accountant-role | ✅ |
-| Agent multi-domaines, domaine actif vérifié, données séparées | s16-multi-domain | ✅ |
-| Commissions : taux unique par agent, dues une fois la facture payée, visibles par l'agent et le vigneron | s17-commissions | ✅ |
+| Inscription du vigneron, création du domaine, connexion | s01-signup-domain | OK |
+| Mot de passe oublié, lien par e-mail | s08-password-reset | OK |
+| Catalogue : vins, prix, stock | s02-catalog (lecture agent : s14 AC1) | OK |
+| Clients : coordonnées, e-mail de facturation, fréquence de rappel | s03-clients (agent : s14 AC2) | OK |
+| Commandes du vigneron ou d'un agent, attribuées à leur auteur, décompte du stock | s04-orders, s14 AC3 | OK |
+| Facture PDF (mentions légales, numérotation continue) envoyée par e-mail | s05-domain-legal-info, s06-issue-invoice, s07-send-invoice-email | OK |
+| Suivi du paiement : échéance, marquer payée, annuler le marquage, en retard | s09-payment-tracking (comptable : s15 AC3) | OK |
+| Relances automatiques des impayés | s11-overdue-reminders | OK |
+| Rappels de commande selon une fréquence par client | s12-order-reminders (fréquence : s03 AC3) | OK |
+| Export des factures par le vigneron ou le comptable | s10-invoice-export, s15 AC2 | OK |
+| Invitations par e-mail, compte créé ou compte existant | s13-invite-member (nouveau compte), s17 AC1 (compte existant) | OK |
+| Rôles par domaine (vigneron / agent / comptable), appliqués côté serveur | invariant de s01, s14-agent-role, s15-accountant-role | OK |
+| Agent multi-domaines, domaine actif vérifié, données séparées | s17-multi-domain | OK |
+| Commissions : taux unique par agent, dues après paiement, visibles par l'agent et le vigneron | s18-commissions | OK |
 
-- [x] Chaque fonctionnalité du tableau « In scope (core loop) » du PRD est livrée par au moins une story (13 sur 13).
-- [x] Chaque intent liée est acceptée et son résultat couvert : sans objet, aucune intent n'est liée.
+- [x] Chaque fonctionnalité du tableau « In scope (core loop) » est livrée par au moins une story (14 sur 14)
+- [x] Intents : aucun lié, rien à vérifier
 
 ## Périmètre
-- [x] Aucune exclusion du PRD n'est rouverte. Restent bien exclus : réinitialisation du mot de passe, avoirs et annulation de facture, paiements partiels, taux de commission variable, versement aux agents, modèles d'e-mail éditables, factures structurées, SMS, autres langues ou devises.
-- [~] Aucune story ne sort du périmètre : à confirmer. s13 (retrait d'un membre) et s12 AC6 (révocation d'une invitation) ajoutent des capacités absentes du tableau du PRD. Elles ne rouvrent aucune exclusion et se défendent par « vigneron (administre tout, invite) » et par la sécurité d'un espace partagé, mais c'est à l'humain de valider (voir les findings).
+- [x] Aucune exclusion du PRD n'est réintroduite. Les points proches des exclusions restent bien en dehors :
+  - annulation d'une commande non facturée (s04) : ce n'est pas une annulation de facture ;
+  - annulation d'un marquage payé (s09) : ajoutée au PRD ;
+  - pas de statut « versée » sur les commissions ;
+  - textes d'e-mail fixes ;
+  - pas de paiement partiel.
+- [ ] Aucune story ne dépasse le périmètre : **non**. s16 (retrait d'un membre) et s13 AC6 (révocation d'une invitation) ne figurent pas dans le PRD (voir Constats).
 
 ## Qualité des stories
-- [x] Chaque story est une tranche livrable de bout en bout, pas une couche technique. s05 est une story de réglages qui sert de prérequis, mais elle apporte une valeur visible : saisie, réaffichage, signal de blocage.
-- [~] Chaque critère d'acceptation peut devenir un test : quelques exceptions (s13 AC2, s16 AC3, s12 AC1, s11 AC1), voir les findings.
-- [x] Les notes agentiques sont présentes et utiles partout : pièges, invariants, sécurité.
-- [x] La complexité est notée, aucun 5. Chaque 4 (s07, s10, s11, s12, s14, s16) énonce son risque. La ligne PDF + e-mail, notée 4 dans le PRD, est bien découpée en s06 (3) et s07 (4).
+- [x] Chaque story est une tranche livrable de bout en bout, pas une couche technique. Limite acceptée pour s13 : le membre invité n'a aucun droit métier avant s14/s15. C'est documenté et voulu.
+- [x] Chaque critère d'acceptation peut devenir un test. Restent quelques imprécisions mineures (voir Constats).
+- [x] Notes agentiques présentes et utiles : pièges de concurrence, jetons, injection CSV, horloge injectable, isolation.
+- [x] Complexité notée partout. Aucun 5. Chaque 4 (s07, s11, s12, s13, s14, s17) énonce son risque.
 
 ## La liste dans son ensemble
-- [~] Ordre de dépendances exécutable : aucun cycle, mais trois références en avant (s12 vers s13, s13 vers s14/s15, s16 vers s17).
-- [x] Ids bien formés (`s01-signup-domain` … `s17-commissions`), uniques, stables.
-- [~] Pas de chevauchement : un seul, s12 AC1 et s13 AC1 sur la liste des membres et des invitations en attente.
+- [x] L'ordre des dépendances est exécutable de haut en bas : aucun cycle, aucune référence vers une story planifiée plus tard. Les mentions de stories ultérieures dans les notes (s01→s08, s03→s12, s09→s11) sont des préparations, pas des dépendances.
+- [x] Ids `s01` à `s18` bien formés, uniques, courts
+- [x] Pas de chevauchement. Les extensions par rôle (s14 sur s03/s04, s15 sur s09/s10) et le partage s13/s17 entre « compte neuf » et « compte existant » sont nets.
 
-## Findings
-- **major — s13-members-list — référence en avant / critère qui ne peut pas échouer.** s13 ne dépend que de s12. Or, avant s14 et s15, le refus par défaut interdit déjà toute action métier à un agent ou un comptable (le document le dit dans ses invariants et dans la note de s12). AC2, « ses requêtes suivantes sur ce domaine sont refusées », passerait donc au vert même si la règle de retrait était supprimée. Et « ses commandes passées restent attribuées à son nom » suppose qu'un agent puisse créer une commande, ce qui n'arrive qu'avec s14. Il faut placer s13 après s14 (et s15), ou retirer ces clauses d'AC2.
-- **major — s16-multi-domain — référence en avant vers s17.** AC3 compte les « commissions » parmi les données filtrées par domaine actif, alors que les commissions n'existent qu'avec s17, qui dépend de s16. Ce morceau d'AC3 ne peut pas être testé quand s16 est livrée. Il faut le retirer d'AC3 : s17 AC5 couvre déjà les commissions du domaine actif.
-- **major — s12-invite-member / s13-members-list — référence en avant et chevauchement.** s12 AC1 affiche l'invitation « en attente » dans « la liste des membres », écran que s13 livre ensuite. s13 AC1 refait la même chose (les invitations en attente dans la liste). s12 AC6 (révoquer une invitation) suppose lui aussi cet écran. Il faut décider qui possède la liste : soit s12 crée une liste minimale des invitations et s13 n'ajoute que les membres et le retrait, soit l'affichage passe entièrement dans s13 et s12 AC1 vérifie l'invitation autrement.
-- **minor — s13-members-list — ajout au périmètre à valider par l'humain.** Le retrait d'un membre n'apparaît pas dans le PRD. La story le signale elle-même. Ce n'est pas une exclusion rouverte, mais un ajout qui demande une décision explicite (même remarque pour s12 AC6, la révocation).
-- **minor — s13-members-list — AC3 incohérent.** « Ne peut pas se retirer lui-même s'il est le seul vigneron » : aucune story ne permet d'avoir un deuxième vigneron, puisque les invitations ne visent que agent ou comptable. Dans les faits, le vigneron n'est jamais retirable. Il vaut mieux l'écrire ainsi.
-- **minor — s11-order-reminders — AC1 incomplet.** Un client sans aucune commande ni aucun rappel n'a pas de point de départ défini (création du client ? premier passage de la tâche ?). Le cas le plus fréquent juste après la saisie d'un client n'est pas testable tel quel.
-- **minor — s01-signup-domain — AC3 vague.** La « politique minimale » du mot de passe n'est pas définie. C'est acceptable si le plan la fixe, mais le critère ne sera testable qu'à ce moment-là.
-- **minor — hypothèses de cadrage à trancher par l'humain** (déjà signalées « à confirmer en stories-review » dans les stories ; ce ne sont pas des défauts de découpage, aucune ne contredit le PRD) :
-  - la liste des fréquences de rappel (s03 AC3) ;
-  - pas de retour à « non payée » (s08 AC4) ;
-  - un agent ne peut pas modifier un client (s14 AC2). Le PRD dit seulement « ajoute des clients » ;
-  - le comptable ne peut pas marquer une facture payée (s15) ;
-  - commission sur le HT, taux figé à l'émission (s17 AC2/AC4) ;
-  - la règle « dernière commande ou dernier rappel » (s11 AC1).
+## Constats
+
+### Major
+- **s16-members-list et s13-invite-member (AC6) — ajout au périmètre que le PRD ne reflète pas.**
+  - Ce qui manque : le retrait d'un membre et la révocation d'une invitation ne figurent ni dans le tableau « In scope » ni ailleurs dans `docs/prd.md` au commit `1659149`.
+  - Ce qui le contredit : la note de s16 affirme « Ajout au PRD validé par l'humain le 2026-12-03 », et l'en-tête des stories liste « retrait d'un membre et révocation d'invitation ajoutés ».
+  - Pourquoi ce n'est pas un hors-périmètre caractérisé : le même commit a modifié le PRD pour les quatre autres décisions (mot de passe oublié, annulation du marquage payé, agent qui modifie les clients, comptable qui marque payé), mais pas pour celle-ci. Comme ça ne réintroduit aucune exclusion et que ça découle raisonnablement de « le vigneron administre tout », je le classe major et pas critical.
+  - Conséquences : la ligne « Source: docs/prd.md » de s16 est inexacte, et le critère de succès « les 14 fonctionnalités » ne compte pas cette tranche.
+  - À trancher par l'humain : ajouter ces deux capacités au PRD (une ligne dans « In scope », critère de succès à ajuster), ou retirer s16 et s13 AC6.
+
+### Minor
+- **s12-order-reminders (AC1)** — « contact du domaine » n'est défini par aucune story. s05 ne saisit qu'une adresse postale, pas d'e-mail ni de téléphone de contact. À préciser : l'e-mail du compte vigneron, ou un champ à ajouter en s05.
+- **s12-order-reminders (AC1)** — on ne sait pas si une commande annulée (s04 AC4) remet le compteur à zéro comme « dernière commande ».
+- **s12-order-reminders (AC4)** — « visible sur sa fiche » suppose une fiche client. s03 ne livre qu'une liste et un formulaire de modification.
+- **s18-commissions (AC1/AC2)** — rien ne dit ce qui se passe pour un agent sans taux fixé au moment de l'émission (pas de commission, taux 0, ou émission bloquée). Le résultat attendu de AC2 reste ouvert dans ce cas.
+- **s18-commissions (AC6)** — la visibilité, côté vigneron, des commissions d'un agent retiré par s16 n'est pas précisée.
+- **s11-overdue-reminders (AC2)** — l'intervalle N réglable n'a pas de bornes (N ≥ 1 au moins), contrairement au délai de paiement de s05 AC3.
+- **s07-send-invoice-email (AC3)** — « le relancer » est ambigu, parce que « relance » désigne ailleurs les rappels d'impayés (s11). « Renvoyer l'e-mail de facture » serait plus clair.
+- **s06-issue-invoice (AC3)** — le critère renvoie à la liste « retenue en research ». La liste entre parenthèses suffit à écrire le test, mais la cible définitive dépend d'une phase ultérieure.
 
 ## Verdict
-Aucune fonctionnalité du périmètre n'est oubliée et aucune exclusion n'est rouverte. En revanche, trois défauts d'ordre et de chevauchement (s12/s13, s13 vers s14, s16 vers s17) bloqueraient l'écriture des tests d'acceptance avant le code : ils produiraient soit des tests qui ne peuvent pas échouer, soit du travail tiré en avance d'une story suivante. Les corriger ne demande qu'une modification de `docs/stories.md`.
+Le découpage couvre tout le périmètre du PRD, sans exclusion réintroduite, avec un ordre de dépendances sain et des 4 justifiés. Le seul défaut bloquant est la traçabilité de s16 et de s13 AC6 vers le PRD. Il se corrige d'une ligne dans `docs/prd.md`, ou en retirant ces deux éléments. Les points mineurs peuvent être précisés dans `docs/stories.md` ou laissés à la research de chaque story.
 
 Max severity: major
 Stories ready: no
