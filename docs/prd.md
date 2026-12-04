@@ -9,7 +9,11 @@ Une fois la commande livrée, le vigneron doit encore courir après son argent :
 Ce que ça lui coûte : plusieurs déplacements par an à Paris (transport, hébergement, jours sans travailler au domaine), quelques heures par semaine de relances et de suivi, et une trésorerie bloquée sur des factures payées avec un à six mois de retard.
 
 ### Target users
-- **Le vigneron**, seul utilisateur de la V1. Il administre son domaine : catalogue, clients, commandes, factures, paiements, export. Un compte correspond à un domaine. Il utilise l'outil depuis un ordinateur ou depuis le navigateur de son téléphone.
+Chaque domaine a son propre espace, et les rôles sont attribués par domaine. Tous utilisent l'outil depuis un ordinateur ou depuis le navigateur de leur téléphone.
+
+- **Le vigneron** crée son compte et son domaine, qu'il administre : catalogue (stock, prix), clients, commandes, factures, paiements, export, commissions. Il invite les autres personnes.
+- **L'agent commercial**, multicartes, a un seul compte rattaché à plusieurs domaines. Pour chaque domaine, il consulte le catalogue, ajoute des clients et des commandes et voit ses commandes et ses commissions. Il ne modifie ni le stock ni les prix. Les données de chaque domaine restent séparées.
+- **Le comptable**, optionnel, consulte et exporte les factures du domaine, sans toucher aux commandes ni aux clients. Sans comptable, le vigneron fait lui-même ces opérations.
 - **Le restaurateur**, destinataire sans compte. Il ne reçoit que des e-mails : factures, rappels de commande, relances d'impayés. Il a déjà trop de choses à gérer pour adopter un outil de plus.
 - Premier utilisateur réel : un ami vigneron, qui l'utilise gratuitement. L'ouverture à d'autres domaines se décidera plus tard.
 
@@ -34,22 +38,22 @@ None
 | Inscription du vigneron, création de son domaine, connexion | 3 | Authentification et création de l'espace du domaine |
 | Catalogue : vins, prix, stock | 2 | Formulaire, persistance, liste |
 | Clients restaurants : coordonnées, e-mail de facturation, fréquence de rappel de commande | 2 | Formulaire, persistance, liste |
-| Commandes : saisie par le vigneron pour un client, décompte du stock | 3 | Plusieurs états, règles de stock |
+| Commandes : saisie par le vigneron ou un agent pour un client, attribuée à son auteur, décompte du stock | 3 | Plusieurs états, règles de stock |
 | Facture PDF générée depuis la commande (mentions légales obligatoires, numérotation continue) et envoyée par e-mail au restaurant | 4 | Génération de fichier et intégration e-mail. Garde sa place : la facture envoyée est le point de départ de l'hypothèse |
 | Suivi du paiement : échéance, marquer payée, statut en retard | 3 | États et règle d'échéance |
 | Relances automatiques des factures impayées après l'échéance | 4 | Tâche planifiée et e-mail. Garde sa place : c'est l'hypothèse elle-même |
 | Rappels de commande automatiques au restaurant, selon une fréquence réglable par client (par exemple chaque semaine ou toutes les deux semaines) | 4 | Tâche planifiée et e-mail. Garde sa place : brique « tâches asynchrones » du brief, sur le même mécanisme que les relances |
-| Export des factures par le vigneron | 2 | Export simple |
+| Export des factures par le vigneron ou le comptable | 2 | Export simple |
+| Invitations par e-mail : le vigneron invite un agent ou un comptable ; l'invité crée son compte (ou utilise un compte existant) depuis le lien reçu, puis se connecte | 4 | Intégration e-mail, jeton d'invitation à usage unique et à durée limitée (sécurité), rattachement d'un compte existant à un nouveau domaine |
+| Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute clients et commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
+| Agent multi-domaines : un seul compte rattaché à plusieurs domaines, l'agent choisit le domaine sur lequel il travaille, données de chaque domaine séparées | 4 | Isolation multi-tenant qui tient même pour un utilisateur légitime de plusieurs domaines, domaine actif vérifié sur chaque requête. Pas un 5 : ni temps réel ni système externe |
+| Commissions : le vigneron fixe un taux unique par agent pour son domaine ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
 ### Out of scope
-- Comptes agent commercial et comptable : le vigneron est le seul utilisateur.
-- Invitations par e-mail.
-- Rôles et droits par domaine.
-- Agent rattaché à plusieurs domaines, et tout accès d'un utilisateur à plusieurs domaines.
-- Calcul et suivi des commissions des agents.
-- Versement d'argent aux agents.
+- Versement d'argent aux agents : l'outil calcule seulement ce qui leur est dû.
+- Taux de commission variable selon le vin ou le client.
 - Paiement en ligne : le restaurateur ne paie pas à la commande.
 - Paiements partiels et acomptes : une facture est payée ou non payée.
 - Avoirs, annulation ou correction d'une facture émise.
@@ -72,14 +76,14 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - **Temps** : pas de date imposée, projet pédagogique. Mise en production dès que la boucle cœur est prête, pour que l'ami vigneron l'utilise réellement.
 - **Budget** : quelques euros par mois au plus, avec un service d'e-mail transactionnel gratuit ou peu cher.
 - **Réglementaire, factures** : chaque facture porte les mentions légales obligatoires en France et suit une numérotation continue.
-- **Réglementaire, facturation électronique** : la réforme française impose aux PME et micro-entreprises d'émettre leurs factures B2B en format électronique, via une plateforme agréée, vraisemblablement à partir du 1er septembre 2027 (date à vérifier sur impots.gouv.fr). À partir de là, la facture PDF par e-mail ne sera plus conforme pour un restaurant français. Ce passage est hors V1, à traiter avant l'échéance si l'usage réel continue.
+- **Réglementaire, facturation électronique** : la réforme française impose aux PME et micro-entreprises d'émettre leurs factures B2B en format électronique, via une plateforme agréée, à partir du 1er septembre 2027. À partir de là, la facture PDF par e-mail ne sera plus conforme pour un restaurant français. Ce passage est hors V1, à traiter avant l'échéance si l'usage réel continue.
 - **RGPD** : l'outil stocke des e-mails et des coordonnées de restaurants. Hébergement dans l'UE et minimisation des données.
 - **Délivrabilité** : les e-mails partent d'un domaine configuré avec SPF, DKIM et DMARC. Sans ça, ils finissent en spam et l'hypothèse ne peut pas être testée.
 - **Dépendances** : un service d'envoi d'e-mails transactionnels, et un nom de domaine d'envoi.
 - Le choix du stack et de l'hébergeur revient à `/ztp-architect`.
 
 ## Success criteria
-1. Les 9 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
+1. Les 13 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
 2. Point de départ : avant la mise en production, le délai moyen de paiement est mesuré sur ses 10 à 20 dernières factures.
 3. Sur 3 mois d'usage réel :
    - 100 % de ses factures aux restaurants passent par PifCash ;
