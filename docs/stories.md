@@ -325,9 +325,9 @@ Source: docs/prd.md
 - [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, e-mail et téléphone de contact du domaine saisis en s05) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande non annulée, son dernier rappel, ou à défaut des deux sa date de création.
 - [ ] AC2 — Un client à la fréquence « aucune » ne reçoit aucun rappel.
 - [ ] AC3 — Deux exécutions de la tâche le même jour n'envoient pas deux fois le même rappel ; un rappel en échec est inscrit en échec, ne compte pas comme dernier rappel et est retenté au passage suivant.
-- [ ] AC6 — « Chaque mois » signifie le même jour du mois suivant (mois calendaire ; un jour absent du mois tombe sur son dernier jour).
 - [ ] AC4 — Chaque rappel est inscrit dans l'historique des envois du client (type « rappel de commande »), visible sur sa page de modification.
 - [ ] AC5 — Un changement de fréquence s'applique à partir du prochain passage de la tâche.
+- [ ] AC6 — « Chaque mois » signifie le même jour du mois suivant (mois calendaire ; un jour absent du mois tombe sur son dernier jour).
 
 ### Dependencies
 s03-clients, s05-domain-legal-info, s11-overdue-reminders
