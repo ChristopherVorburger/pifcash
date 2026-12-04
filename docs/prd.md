@@ -46,9 +46,10 @@ None
 | Rappels de commande automatiques au restaurant, selon une fréquence réglable par client (par exemple chaque semaine ou toutes les deux semaines) | 4 | Tâche planifiée et e-mail. Garde sa place : brique « tâches asynchrones » du brief, sur le même mécanisme que les relances |
 | Export des factures par le vigneron ou le comptable | 2 | Export simple |
 | Invitations par e-mail : le vigneron invite un agent ou un comptable ; l'invité crée son compte (ou utilise un compte existant) depuis le lien reçu, puis se connecte | 4 | Intégration e-mail, jeton d'invitation à usage unique et à durée limitée (sécurité), rattachement d'un compte existant à un nouveau domaine |
+| Gestion des membres : le vigneron voit les membres de son domaine, retire l'accès d'un agent ou d'un comptable, et révoque une invitation en attente | 2 | Liste et suppression d'une appartenance ; inverse minimal de l'invitation, nécessaire à la sécurité d'un espace partagé |
 | Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute et modifie les clients, ajoute des commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, marque une facture payée ou annule ce marquage, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
 | Agent multi-domaines : un seul compte rattaché à plusieurs domaines, l'agent choisit le domaine sur lequel il travaille, données de chaque domaine séparées | 4 | Isolation multi-tenant qui tient même pour un utilisateur légitime de plusieurs domaines, domaine actif vérifié sur chaque requête. Pas un 5 : ni temps réel ni système externe |
-| Commissions : le vigneron fixe un taux unique par agent pour son domaine ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
+| Commissions : le vigneron fixe un taux unique par agent pour son domaine, obligatoire dès l'invitation de l'agent et modifiable ensuite ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -66,6 +67,7 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Prospection : l'outil suit les clients déjà acquis, il ne cherche pas de nouveaux restaurants.
 - Modèles d'e-mail éditables : les textes sont fixes, seules les fréquences et les échéances se règlent.
 - Import de données existantes (clients, vins, anciennes factures).
+- Fiche client en lecture avec l'historique des rappels et des commandes : candidate à une future intent, hors V1.
 - Application mobile native.
 - Envoi par SMS ou messagerie : e-mail uniquement.
 - Plusieurs langues ou devises : français et euro uniquement.
@@ -84,7 +86,7 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Le choix du stack et de l'hébergeur revient à `/ztp-architect`.
 
 ## Success criteria
-1. Les 14 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
+1. Les 15 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
 2. Point de départ : avant la mise en production, le délai moyen de paiement est mesuré sur ses 10 à 20 dernières factures.
 3. Sur 3 mois d'usage réel :
    - 100 % de ses factures aux restaurants passent par PifCash ;

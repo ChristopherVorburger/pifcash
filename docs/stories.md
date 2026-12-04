@@ -12,6 +12,8 @@ Invariants transverses, posés par s01 et respectés par chaque story suivante (
 
 Décisions humaines du 2026-12-03 (revue des stories) : fréquences de rappel fermées ; marquage payé annulable et tracé ; l'agent modifie les clients ; le comptable marque payé et annule ce marquage ; commission sur le HT au taux de l'émission ; rappel de commande compté depuis la dernière commande, le dernier rappel ou la création du client ; retrait d'un membre et révocation d'invitation ajoutés ; mot de passe oublié ajouté au PRD avant la mise en production.
 
+Décisions humaines du 2026-12-04 (seconde revue) : retrait d'un membre et révocation d'invitation inscrits au PRD ; e-mail et téléphone de contact du domaine ; une commande annulée ne compte pas pour le rappel de commande ; historique des rappels sur la page de modification du client (fiche client en lecture : future intent, hors V1) ; taux de commission obligatoire à l'invitation d'un agent, modifiable ensuite ; commissions d'un agent retiré toujours visibles du vigneron ; intervalle de relance entre 1 et 30 jours.
+
 ---
 
 ## Story s01-signup-domain — Inscription du vigneron et création de son domaine
@@ -134,6 +136,7 @@ Source: docs/prd.md
 - [ ] AC2 — Un SIREN/SIRET au format invalide est refusé avec un message, sans rien persister.
 - [ ] AC3 — Le vigneron règle le délai de paiement en jours (entier entre 0 et 60) ; une valeur hors bornes est refusée.
 - [ ] AC4 — Tant qu'une information légale obligatoire manque, la page du domaine signale que l'émission de factures est bloquée.
+- [ ] AC5 — Le vigneron enregistre l'e-mail et le téléphone de contact du domaine ; un e-mail de contact invalide est refusé avec un message, sans rien persister.
 
 ### Dependencies
 s01-signup-domain
@@ -142,6 +145,7 @@ s01-signup-domain
 - La liste exacte des mentions obligatoires est à vérifier en research sur une source officielle (service-public.fr / entreprendre.service-public.fr, Code de commerce L441-9) — la liste ci-dessus est un point de départ, pas une vérité.
 - Plafond 60 jours : limite légale B2B générale en France (à confirmer en research). Les « échéances se règlent » (PRD) : c'est ce réglage.
 - L'indemnité forfaitaire de recouvrement (40 €) est une mention fixe, pas un réglage.
+- Le contact du domaine (AC5) est repris dans les rappels de commande (s12). Ce n'est pas une mention légale : son absence ne bloque pas l'émission de factures.
 
 ---
 
@@ -183,7 +187,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — À l'émission d'une facture, un e-mail au texte fixe part à l'e-mail de facturation du client avec le PDF en pièce jointe.
 - [ ] AC2 — Chaque envoi est inscrit dans l'historique des envois de la facture (type « facture », destinataire, date, statut accepté/échec).
-- [ ] AC3 — Un échec du service d'e-mail n'annule pas l'émission : la facture reste émise, l'envoi est marqué en échec et le vigneron peut le relancer depuis la page de la facture.
+- [ ] AC3 — Un échec du service d'e-mail n'annule pas l'émission : la facture reste émise, l'envoi est marqué en échec et le vigneron peut renvoyer l'e-mail de facture depuis la page de la facture.
 - [ ] AC4 — L'historique des envois est visible sur la page de la facture.
 
 ### Dependencies
@@ -286,7 +290,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Une tâche planifiée quotidienne envoie une relance au texte fixe (numéro, montant, échéance, PDF joint) à l'e-mail de facturation de chaque facture passée « en retard » et non encore relancée.
-- [ ] AC2 — Une facture en retard est relancée à nouveau tous les N jours après sa dernière relance, N étant réglable par le vigneron pour son domaine (7 par défaut).
+- [ ] AC2 — Une facture en retard est relancée à nouveau tous les N jours après sa dernière relance, N étant réglable par le vigneron pour son domaine (entier entre 1 et 30, 7 par défaut) ; une valeur hors bornes est refusée.
 - [ ] AC3 — Une facture payée ne reçoit plus aucune relance.
 - [ ] AC4 — Deux exécutions de la tâche le même jour n'envoient pas deux fois la même relance.
 - [ ] AC5 — Chaque relance est inscrite dans l'historique des envois de la facture (type « relance »).
@@ -313,18 +317,19 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, contact du domaine) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande, son dernier rappel, ou à défaut des deux sa date de création.
+- [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, e-mail et téléphone de contact du domaine saisis en s05) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande non annulée, son dernier rappel, ou à défaut des deux sa date de création.
 - [ ] AC2 — Un client à la fréquence « aucune » ne reçoit aucun rappel.
 - [ ] AC3 — Deux exécutions de la tâche le même jour n'envoient pas deux fois le même rappel.
-- [ ] AC4 — Chaque rappel est inscrit dans l'historique des envois du client (type « rappel de commande »), visible sur sa fiche.
+- [ ] AC4 — Chaque rappel est inscrit dans l'historique des envois du client (type « rappel de commande »), visible sur sa page de modification.
 - [ ] AC5 — Un changement de fréquence s'applique à partir du prochain passage de la tâche.
 
 ### Dependencies
-s03-clients, s11-overdue-reminders
+s03-clients, s05-domain-legal-info, s11-overdue-reminders
 
 ### Agentic notes
 - Risque (4) : réutiliser le mécanisme de tâche planifiée et l'historique des envois de s11, pas un second système.
-- AC1, exemple : client créé le 1er, fréquence hebdomadaire, sans commande → rappel le 8 ; s'il commande le 5, prochain rappel le 12.
+- AC1, exemple : client créé le 1er, fréquence hebdomadaire, sans commande → rappel le 8 ; s'il commande le 5, prochain rappel le 12. Une commande annulée (s04 AC4) ne compte pas.
+- Pas de fiche client en lecture : l'historique s'affiche sur la page de modification existante (s03). La fiche client avec historique des rappels et des commandes est une future intent, hors V1.
 - Pas de lien de désinscription demandé par le PRD ; à vérifier en research (e-mail B2B à un client existant) et remonter si nécessaire.
 
 ---
@@ -345,6 +350,7 @@ Source: docs/prd.md
 - [ ] AC5 — Un lien au jeton altéré ou inconnu est refusé, avec le même message que AC3/AC4.
 - [ ] AC6 — Le vigneron révoque une invitation depuis la liste des invitations en attente : elle en disparaît et son lien est ensuite refusé.
 - [ ] AC7 — Seul un vigneron du domaine peut inviter, voir les invitations ou révoquer ; la demande d'un autre rôle est refusée côté serveur.
+- [ ] AC8 — L'invitation d'un agent exige un taux de commission pour ce domaine (pourcentage entre 0 et 100, deux décimales au plus) : une invitation d'agent sans taux ou avec un taux hors bornes est refusée, sans e-mail envoyé ; à l'acceptation, l'agent est rattaché au domaine avec ce taux. L'invitation d'un comptable ne porte pas de taux.
 
 ### Dependencies
 s01-signup-domain, s08-password-reset
@@ -355,6 +361,7 @@ s01-signup-domain, s08-password-reset
 - Le membre rejoint avec son rôle, mais tant que s14/s15 ne sont pas livrées, le refus par défaut lui interdit toute action métier : c'est attendu, pas un bug.
 - Invitation d'une adresse ayant déjà un compte : traitée par s17, pas ici (ici, refuser proprement ou renvoyer vers la connexion, selon le plan).
 - Réutilise l'adaptateur d'e-mail de s07.
+- AC8 : le taux appartient à l'appartenance agent ↔ domaine (un agent multicartes a un taux par domaine), pas au compte. Il est utilisé par s18 pour calculer les commissions et modifiable par le vigneron en s18. Il n'est pas exposé à l'agent avant s18.
 
 ---
 
@@ -455,7 +462,7 @@ s13-invite-member, s14-agent-role, s16-members-list
 
 ### Agentic notes
 - Risque (4) : isolation multi-tenant pour un utilisateur légitime de plusieurs domaines. Le domaine actif est vérifié côté serveur à chaque requête contre les appartenances du compte ; ne jamais faire confiance à un identifiant de domaine envoyé par le client sans ce contrôle.
-- AC1 : l'invitation est liée à une adresse e-mail ; vérifier que le compte connecté correspond à cette adresse.
+- AC1 : l'invitation est liée à une adresse e-mail ; vérifier que le compte connecté correspond à cette adresse. Le taux de commission fixé dans l'invitation (s13 AC8) s'attache à la nouvelle appartenance, sans toucher aux taux des autres domaines.
 - AC5 « plus membre » s'appuie sur le retrait livré par s16.
 - Le refus par défaut et le filtre par domaine existent depuis s01 : cette story ajoute la pluralité, pas l'isolation. Les commissions du domaine actif sont couvertes par s18.
 
@@ -464,25 +471,28 @@ s13-invite-member, s14-agent-role, s16-members-list
 ## Story s18-commissions — Commissions des agents
 Source: docs/prd.md
 
-**As a** vigneron **I want** fixer un taux de commission par agent et voir ce qui revient à chacun **so that** je sais ce que je dois à mes agents, et eux aussi.
+**As a** vigneron **I want** ajuster le taux de commission de chaque agent et voir ce qui revient à chacun **so that** je sais ce que je dois à mes agents, et eux aussi.
 
 ### Complexity
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Le vigneron fixe pour chaque agent de son domaine un taux unique (pourcentage entre 0 et 100, deux décimales au plus) ; un taux hors bornes est refusé.
+- [ ] AC1 — Le vigneron modifie le taux de commission d'un agent de son domaine, fixé à l'invitation (s13 AC8) (pourcentage entre 0 et 100, deux décimales au plus) ; un taux hors bornes est refusé ; le nouveau taux s'applique aux factures émises ensuite.
 - [ ] AC2 — Chaque facture issue d'une commande d'un agent porte une commission = total HT × taux de l'agent au moment de l'émission, arrondie au centime.
 - [ ] AC3 — La commission est « en attente » tant que la facture n'est pas payée et devient « due » quand elle est marquée payée.
 - [ ] AC4 — L'annulation du marquage payé d'une facture repasse sa commission « en attente ».
 - [ ] AC5 — Un changement de taux ne modifie pas les commissions des factures déjà émises.
 - [ ] AC6 — Un agent voit uniquement ses commissions du domaine actif (factures, montants, statut, total dû) ; le vigneron voit celles de tous les agents de son domaine.
 - [ ] AC7 — Une commande saisie par le vigneron ne génère aucune commission.
+- [ ] AC8 — Les commissions d'un agent retiré du domaine (s16) restent visibles du vigneron, avec leur statut et leur total dû.
 
 ### Dependencies
-s09-payment-tracking, s14-agent-role, s17-multi-domain
+s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-multi-domain
 
 ### Agentic notes
 - Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03.
+- Pas d'agent sans taux (s13 AC8, décision du 2026-12-04) : aucune facture d'agent n'est émise sans taux, donc pas de cas « taux absent » à gérer.
+- AC8 : le retrait supprime l'appartenance ; le taux figé et la commission sont donc portés par la facture, pas relus sur l'appartenance.
 - Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
 - L'outil ne verse rien (PRD hors périmètre) : pas de statut « versée ».
