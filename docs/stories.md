@@ -24,7 +24,7 @@ Source: docs/prd.md
 **As a** vigneron **I want** créer mon compte et mon domaine puis me connecter **so that** j'ai un espace privé pour gérer mes ventes.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Une inscription valide (e-mail, mot de passe, nom du domaine) crée le compte, crée le domaine, rattache le compte au domaine avec le rôle vigneron et ouvre une session.
@@ -319,7 +319,7 @@ Source: docs/prd.md
 **As a** vigneron **I want** que chaque restaurant reçoive un rappel de commande selon sa fréquence **so that** il recommande sans que j'aie à le solliciter.
 
 ### Complexity
-4
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Un client dont la fréquence n'est pas « aucune » reçoit un e-mail de rappel au texte fixe (nom du domaine, e-mail et téléphone de contact du domaine saisis en s05) dès que la période de sa fréquence est écoulée depuis la plus récente de ces dates : sa dernière commande non annulée, son dernier rappel, ou à défaut des deux sa date de création.
@@ -403,7 +403,7 @@ Source: docs/prd.md
 **As a** comptable **I want** consulter et exporter les factures du domaine et en suivre le paiement **so that** je tiens la facturation sans toucher aux ventes.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
