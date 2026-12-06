@@ -504,7 +504,7 @@ s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-m
 ### Agentic notes
 - Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03.
 - Pas d'agent sans taux (s13 AC8, décision du 2026-12-04).
-- Factures d'agent émises avant la livraison de s18 : elles n'ont pas de taux figé ; s18 leur applique le taux actuel de l'agent. Cas sans effet réel : toutes les stories sont livrées avant l'usage par le vigneron.
+- Factures d'agent émises avant s18 : il n'y en a pas. Aucun agent n'existe avant s13 (lot 3), et s18 est livrée en production en même temps que s13 et s14 (lot 3 d'un bloc, voir docs/lots.md) : aucune facture d'agent n'est émise sans commission.
 - AC8 : le retrait supprime l'appartenance ; le taux figé et la commission sont donc portés par la facture, pas relus sur l'appartenance.
 - Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
