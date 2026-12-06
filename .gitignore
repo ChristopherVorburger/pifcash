@@ -1,2 +1,4 @@
 /docs/verif/
 /.ztp/evidence/
+.env*
+!.env.example
