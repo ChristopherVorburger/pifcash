@@ -1,6 +1,6 @@
 # Lots — PifCash
 
-Prérequis : la fondation, posée au jalon 04.
+Prérequis : la fondation, posée à l'étape suivante : architecture et design system.
 
 ## Lot initial
 

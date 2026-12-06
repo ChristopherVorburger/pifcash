@@ -20,7 +20,7 @@ Chaque domaine a son propre espace, et les rôles sont attribués par domaine. T
 ### Hypothesis to verify
 **Des relances d'impayés envoyées automatiquement par e-mail suffisent à faire payer les restaurants plus vite, sans relance manuelle du vigneron.**
 
-Signal : sur 3 mois d'usage réel, le délai moyen de paiement des factures passe sous 45 jours, et le vigneron ne fait plus aucune relance à la main. Le délai est mesuré entre l'émission de la facture et son paiement.
+Signal : sur 3 mois d'usage réel, le délai moyen de paiement (de l'émission de la facture à son paiement) baisse par rapport au point de départ mesuré sur 10 à 20 factures, et le vigneron ne fait plus aucune relance à la main : l'hypothèse est validée ; sinon, elle est réfutée. L'objectif reste un délai de paiement de moins de 45 jours : un délai qui baisse sans passer sous 45 jours valide l'hypothèse sans atteindre l'objectif.
 
 Non vérifiée avant de construire. Le point de départ (délai moyen actuel) sera mesuré avant la mise en production.
 
@@ -33,26 +33,28 @@ None
 
 ## Perimeter
 ### In scope (core loop)
+Le lot initial n'en livre qu'une partie : voir docs/lots.md.
+
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
-| Inscription du vigneron, création de son domaine, connexion | 3 | Authentification et création de l'espace du domaine |
-| Mot de passe oublié : réinitialisation par un lien reçu par e-mail | 3 | Jeton à usage unique et à durée limitée (sécurité), réutilise l'envoi d'e-mails. Ajouté avant la mise en production : sans lui, un utilisateur qui oublie son mot de passe est bloqué |
+| Inscription du vigneron, création de son domaine, connexion | 4 | Authentification et création de l'espace du domaine |
+| Mot de passe oublié : réinitialisation par un lien reçu par e-mail | 4 | Jeton à usage unique et à durée limitée (sécurité), réutilise l'envoi d'e-mails. Ajouté avant la mise en production : sans lui, un utilisateur qui oublie son mot de passe est bloqué |
 | Catalogue : vins, prix, stock | 2 | Formulaire, persistance, liste |
 | Clients restaurants : coordonnées, e-mail de facturation, fréquence de rappel de commande | 2 | Formulaire, persistance, liste |
 | Commandes : saisie par le vigneron ou un agent pour un client, attribuée à son auteur, décompte du stock | 3 | Plusieurs états, règles de stock |
 | Facture PDF générée depuis la commande (mentions légales obligatoires, numérotation continue) et envoyée par e-mail au restaurant | 4 | Génération de fichier et intégration e-mail. Garde sa place : la facture envoyée est le point de départ de l'hypothèse |
 | Suivi du paiement : échéance, marquer payée, annuler un marquage payé fait par erreur, statut en retard | 3 | États et règle d'échéance |
 | Relances automatiques des factures impayées après l'échéance | 4 | Tâche planifiée et e-mail. Garde sa place : c'est l'hypothèse elle-même |
-| Rappels de commande automatiques au restaurant, selon une fréquence réglable par client (par exemple chaque semaine ou toutes les deux semaines) | 4 | Tâche planifiée et e-mail. Garde sa place : brique « tâches asynchrones » du brief, sur le même mécanisme que les relances |
+| Rappels de commande automatiques au restaurant, selon une fréquence réglable par client (par exemple chaque semaine ou toutes les deux semaines) | 3 | Tâche planifiée et e-mail. Garde sa place : brique « tâches asynchrones » du brief, sur le même mécanisme que les relances |
 | Export des factures par le vigneron ou le comptable | 2 | Export simple |
 | Invitations par e-mail : le vigneron invite un agent ou un comptable ; l'invité crée son compte (ou utilise un compte existant) depuis le lien reçu, puis se connecte | 4 | Intégration e-mail, jeton d'invitation à usage unique et à durée limitée (sécurité), rattachement d'un compte existant à un nouveau domaine |
-| Gestion des membres : le vigneron voit les membres de son domaine, retire l'accès d'un agent ou d'un comptable, et révoque une invitation en attente | 2 | Liste et suppression d'une appartenance ; inverse minimal de l'invitation, nécessaire à la sécurité d'un espace partagé |
+| Gestion des membres : le vigneron voit les membres de son domaine, retire l'accès d'un agent ou d'un comptable, et révoque une invitation en attente | 3 | Liste et suppression d'une appartenance ; inverse minimal de l'invitation, nécessaire à la sécurité d'un espace partagé |
 | Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute et modifie les clients, ajoute des commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, marque une facture payée ou annule ce marquage, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
 | Agent multi-domaines : un seul compte rattaché à plusieurs domaines, l'agent choisit le domaine sur lequel il travaille, données de chaque domaine séparées | 4 | Isolation multi-tenant qui tient même pour un utilisateur légitime de plusieurs domaines, domaine actif vérifié sur chaque requête. Pas un 5 : ni temps réel ni système externe |
 | Commissions : le vigneron fixe un taux unique par agent pour son domaine, obligatoire dès l'invitation de l'agent et modifiable ensuite ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
 | Facturation électronique, hors lot initial : chaque domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante ; PifCash lui transmet les factures émises après le raccordement au format structuré et suit leur cycle de vie (statuts reçus, « encaissée » au marquage payé, plus de relance d'une facture refusée). Une fois « encaissée » transmis, l'annulation du marquage payé se fait sur la PA, plus dans PifCash. Une PA derrière un adaptateur ; une seule branchée en V1, choisie en research, d'autres pourront s'ajouter ensuite | 5 | Système externe, format réglementé, accès au compte PA du vigneron stocké chiffré. Garde sa place : obligation d'émission des PME au 1er septembre 2027 (décision humaine du 2026-12-06). Découpée en trois stories notées 4 |
 
-Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
+Notes de complexité : grille de docs/chiffrage.md, seule référence.
 
 ### Out of scope
 - Versement d'argent aux agents : l'outil calcule seulement ce qui leur est dû.
@@ -95,4 +97,4 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
    - zéro relance manuelle, déclarée par le vigneron ;
    - chaque facture passée en retard a reçu au moins une relance automatique, ce qui se vérifie dans l'historique des envois.
 
-Si le délai ne baisse pas alors que les relances partent bien, l'hypothèse est réfutée.
+Si le délai ne baisse pas par rapport au point de départ alors que les relances partent bien, l'hypothèse est réfutée. L'objectif reste un délai de paiement de moins de 45 jours : un délai qui baisse sans passer sous 45 jours valide l'hypothèse sans atteindre l'objectif.
