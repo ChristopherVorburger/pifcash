@@ -87,7 +87,7 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Le choix du stack et de l'hébergeur revient à `/ztp-architect`.
 
 ## Success criteria
-1. Les 15 fonctionnalités du lot initial sont déployées en production et l'ami vigneron s'en sert ; la facturation électronique l'est avant le 1er septembre 2027.
+1. Les fonctionnalités du lot initial (voir docs/lots.md) sont déployées en production et l'ami vigneron s'en sert ; la facturation électronique l'est avant le 1er septembre 2027.
 2. Point de départ : avant la mise en production, le délai moyen de paiement est mesuré sur ses 10 à 20 dernières factures.
 3. Sur 3 mois d'usage réel :
    - 100 % de ses factures aux restaurants passent par PifCash ;

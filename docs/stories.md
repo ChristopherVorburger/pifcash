@@ -217,7 +217,7 @@ Source: docs/prd.md
 **As a** utilisateur (vigneron, agent ou comptable) **I want** réinitialiser mon mot de passe depuis un lien reçu par e-mail **so that** je ne reste pas bloqué hors de mon compte.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Une demande de réinitialisation pour un e-mail inscrit envoie à cette adresse un lien de réinitialisation ; la réponse affichée est identique que l'e-mail soit inscrit ou non, et aucun e-mail ne part pour une adresse inconnue.
@@ -432,7 +432,7 @@ Source: docs/prd.md
 **As a** vigneron **I want** voir les membres de mon domaine et retirer l'accès de l'un d'eux **so that** je contrôle qui travaille sur mon domaine.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron voit la liste des membres actifs du domaine (e-mail, rôle).

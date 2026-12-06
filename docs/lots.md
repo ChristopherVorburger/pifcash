@@ -10,7 +10,7 @@ Pourquoi : l'hypothèse est que la relance automatique fait payer les restaurate
 
 Sortie : en production, un vigneron crée son compte et son domaine, enregistre ses vins et ses clients, saisit une commande, émet la facture PDF envoyée par e-mail au restaurant ; si la facture passe en retard, le restaurant est relancé automatiquement jusqu'à ce que le vigneron la marque payée.
 
-Hypothèse fausse si : après 3 mois en production, le délai moyen entre émission et paiement n'a pas baissé par rapport au délai actuel du vigneron (à mesurer avant la mise en prod).
+Hypothèse fausse si : après 3 mois en production, le délai moyen entre émission et paiement n'a pas baissé par rapport au point de départ mesuré sur 10 à 20 factures (voir docs/prd.md). L'objectif reste un délai de paiement de moins de 45 jours : un délai qui baisse sans passer sous 45 jours valide l'hypothèse sans atteindre l'objectif.
 
 ## Lots supplémentaires (optionnels)
 
