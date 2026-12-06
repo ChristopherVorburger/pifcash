@@ -158,7 +158,7 @@ Source: docs/prd.md
 **As a** vigneron **I want** émettre la facture PDF d'une commande **so that** j'ai une facture conforme, numérotée, avec son échéance.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron émet la facture d'une commande « enregistrée » : une facture est créée avec la date d'émission, une échéance égale à émission + délai de paiement du domaine, et la commande passe au statut « facturée ».
@@ -174,7 +174,7 @@ Source: docs/prd.md
 s04-orders, s05-domain-legal-info
 
 ### Agentic notes
-- Risque principal : la numérotation (AC2). Compteur par domaine incrémenté dans la même transaction que la création de la facture ; jamais un `MAX()+1` hors verrou, jamais une séquence globale.
+- Risque (4) : la numérotation (AC2), plus la conformité légale du PDF (AC3). Compteur par domaine incrémenté dans la même transaction que la création de la facture ; jamais un `MAX()+1` hors verrou, jamais une séquence globale.
 - Immuabilité (AC4) : copier les données vendeur/client/lignes dans la facture à l'émission (ou stocker le PDF généré), ne pas les relire au rendu.
 - Réforme de facturation : la facture électronique structurée est hors V1, mais vérifier en research si de nouvelles mentions obligatoires (SIREN client, adresse de livraison, nature des opérations) s'appliquent déjà aux factures émises aujourd'hui (date du jour : 2026-12).
 - Stockage du PDF : fichiers hors du dossier public, servis après contrôle d'autorisation.
@@ -333,7 +333,7 @@ Source: docs/prd.md
 s03-clients, s05-domain-legal-info, s11-overdue-reminders
 
 ### Agentic notes
-- Risque (4) : réutiliser le mécanisme de tâche planifiée et l'historique des envois de s11, pas un second système.
+- Réutiliser le mécanisme de tâche planifiée et l'historique des envois de s11, pas un second système.
 - AC1, exemple : client créé le 1er, fréquence hebdomadaire, sans commande → rappel le 8 ; s'il commande le 5, prochain rappel le 12. Une commande annulée (s04 AC4) ne compte pas.
 - Pas de fiche client en lecture : l'historique s'affiche sur la page de modification existante (s03). La fiche client avec historique des rappels et des commandes est une future intent, hors V1.
 - Pas de lien de désinscription demandé par le PRD ; à vérifier en research (e-mail B2B à un client existant) et remonter si nécessaire.
@@ -403,7 +403,7 @@ Source: docs/prd.md
 **As a** comptable **I want** consulter et exporter les factures du domaine et en suivre le paiement **so that** je tiens la facturation sans toucher aux ventes.
 
 ### Complexity
-4
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.

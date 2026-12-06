@@ -6,6 +6,7 @@ Sources revues :
 - `docs/prd.md` au HEAD `eaffb62` (main).
 - `docs/stories.md` au HEAD `eaffb62` (main), décisions humaines des 2026-12-03 et 2026-12-04 comprises (trois revues).
 - `templates/stories-review-checklist.md`.
+- Mise à jour du 2026-12-05 (chiffrage, décision humaine) : s06-issue-invoice passe de 3 à 4, avec son risque énoncé ; s15-accountant-role passe de 4 à 3 ; la mention « Risque (4) » est retirée des notes de s12-order-reminders. Il reste 7 stories notées 4 et aucune notée 5.
 - Aucune intent : chaque story a pour source `docs/prd.md` et le dossier `docs/intents/` n'existe pas. Aucune source ne manque.
 - La revue précédente (`docs/reviews/stories.md`, au commit `cbbf715`) a seulement servi à repérer ce qui a changé depuis. Pas de diff git entre `cbbf715` et `eaffb62` (pas d'outil shell) : l'état présent des fichiers a été jugé.
 
@@ -50,7 +51,7 @@ Le critère de succès « chaque facture en retard a reçu au moins une relance,
 - [x] Chaque story est une tranche livrable de bout en bout. Le mécanisme de jeton, l'adaptateur d'e-mail et la tâche planifiée naissent dans la story qui en a besoin. s05 livre une page utile : informations légales et signal de blocage de l'émission.
 - [x] Chaque critère d'acceptation peut devenir un test. Quelques ambiguïtés sont notées en minor.
 - [x] Les notes agentiques sont présentes et utiles : concurrence du stock et de la numérotation, sécurité des jetons, injection CSV, horloge injectée, immuabilité, isolation.
-- [ ] Complexité : chaque story est notée et aucune ne vaut 5. Mais deux stories notées 4 n'énoncent pas de risque explicite (s01, s15), et la note de s12 dit « Risque (4) » alors que s12 est notée 3. Tout est en minor.
+- [ ] Complexité : chaque story est notée et aucune ne vaut 5. Mais s01, notée 4, n'énonce pas de risque explicite. En minor.
 
 ## La liste dans son ensemble
 - [x] L'ordre des dépendances est exécutable de haut en bas, sans cycle. Chaque dépendance déclarée pointe vers une story antérieure. Les mentions de stories ultérieures (s08, s14, s17, s18) ne figurent que dans les notes, comme usages futurs, jamais comme prérequis. Les dépendances indirectes tiennent, par exemple s12 → s04 via s11 → s09 → s06 → s04.
@@ -61,9 +62,7 @@ Le critère de succès « chaque facture en retard a reçu au moins une relance,
   - actions du vigneron dans s09 et s10, mêmes actions étendues au comptable dans s15.
 
 ## Constats
-- minor — s15-accountant-role : notée 4, mais aucun risque n'est énoncé. La note dit même « aucun nouveau mécanisme ». Il faut soit énoncer le risque (faille d'autorisation sur les factures et les paiements), soit revoir la note.
 - minor — s01-signup-domain : notée 4 (3 dans le PRD), sans ligne de risque explicite. Les notes décrivent bien les enjeux de sécurité, mais elles ne disent pas pourquoi c'est un 4.
-- minor — s12-order-reminders : notée 3, mais la note commence par « Risque (4) ». C'est incohérent.
 - minor — s12-order-reminders (AC1) : le texte du rappel reprend l'e-mail et le téléphone de contact du domaine (s05 AC5). Ces champs sont facultatifs : la note de s05 précise que leur absence ne bloque pas les factures. Aucun critère ne dit ce qui se passe quand ils manquent (rappel envoyé sans contact, ou rappel bloqué).
 - minor — s12 AC4 / périmètre : l'historique des rappels apparaît sur la page de modification du client. Le PRD exclut « la fiche client en lecture avec l'historique des rappels et des commandes ». La distinction n'est tracée que dans l'en-tête de `docs/stories.md` (décision du 2026-12-04), pas dans le PRD. Déjà relevé par la revue précédente, toujours ouvert.
 - minor — s11 AC1 et s07 AC3 : le destinataire d'une relance ou d'un renvoi est ambigu. Rien ne dit si c'est l'e-mail de facturation actuel du client ou celui figé dans la facture (s06 AC4). Toujours ouvert.
