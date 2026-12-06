@@ -14,7 +14,7 @@ Chaque domaine a son propre espace, et les rôles sont attribués par domaine. T
 - **Le vigneron** crée son compte et son domaine, qu'il administre : catalogue (stock, prix), clients, commandes, factures, paiements, export, commissions. Il invite les autres personnes.
 - **L'agent commercial**, multicartes, a un seul compte rattaché à plusieurs domaines. Pour chaque domaine, il consulte le catalogue, ajoute et modifie des clients, ajoute des commandes et voit ses commandes et ses commissions. Il ne modifie ni le stock ni les prix. Les données de chaque domaine restent séparées.
 - **Le comptable**, optionnel, consulte et exporte les factures du domaine et en suit le paiement (marquer payée, annuler ce marquage), sans toucher aux commandes ni aux clients. Sans comptable, le vigneron fait lui-même ces opérations.
-- **Le restaurateur**, destinataire sans compte. Il ne reçoit que des e-mails : factures, rappels de commande, relances d'impayés. Il a déjà trop de choses à gérer pour adopter un outil de plus.
+- **Le restaurateur**, destinataire sans compte. Il reçoit des e-mails : factures, rappels de commande, relances d'impayés. Une fois la facturation électronique en place, il reçoit aussi ses factures par sa propre plateforme agréée. Il a déjà trop de choses à gérer pour adopter un outil de plus.
 - Premier utilisateur réel : un ami vigneron, qui l'utilise gratuitement. L'ouverture à d'autres domaines se décidera plus tard.
 
 ### Hypothesis to verify
@@ -50,6 +50,7 @@ None
 | Rôles par domaine : vigneron (administre tout, invite), agent (consulte le catalogue, ajoute et modifie les clients, ajoute des commandes, voit ses propres commandes, ne modifie ni stock ni prix), comptable (consulte et exporte les factures, marque une facture payée ou annule ce marquage, sans toucher aux commandes ni aux clients) | 4 | Trois jeux de droits appliqués côté serveur sur chaque action. Une erreur ici est une faille d'autorisation |
 | Agent multi-domaines : un seul compte rattaché à plusieurs domaines, l'agent choisit le domaine sur lequel il travaille, données de chaque domaine séparées | 4 | Isolation multi-tenant qui tient même pour un utilisateur légitime de plusieurs domaines, domaine actif vérifié sur chaque requête. Pas un 5 : ni temps réel ni système externe |
 | Commissions : le vigneron fixe un taux unique par agent pour son domaine, obligatoire dès l'invitation de l'agent et modifiable ensuite ; l'outil calcule ce qui revient à chaque agent sur ses ventes, due seulement une fois la facture payée. L'agent voit ses commissions, le vigneron celles de tous | 3 | Règle de calcul et changement d'état lié au paiement, sans intégration externe (l'outil ne verse rien) |
+| Facturation électronique, hors lot initial : chaque domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante ; PifCash lui transmet les factures émises après le raccordement au format structuré et suit leur cycle de vie (statuts reçus, « encaissée » au marquage payé, plus de relance d'une facture refusée). Une fois « encaissée » transmis, l'annulation du marquage payé se fait sur la PA, plus dans PifCash. Une PA derrière un adaptateur ; une seule branchée en V1, choisie en research, d'autres pourront s'ajouter ensuite | 5 | Système externe, format réglementé, accès au compte PA du vigneron stocké chiffré. Garde sa place : obligation d'émission des PME au 1er septembre 2027 (décision humaine du 2026-12-06). Découpée en trois stories notées 4 |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -59,7 +60,7 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Paiement en ligne : le restaurateur ne paie pas à la commande.
 - Paiements partiels et acomptes : une facture est payée ou non payée.
 - Avoirs, annulation ou correction d'une facture émise.
-- Facturation électronique via plateforme agréée et formats structurés (Factur-X, UBL, CII) : voir Constraints.
+- Être soi-même plateforme agréée, ou brancher plus d'une PA en V1.
 - Espace ou compte pour le restaurateur.
 - Gestion de la livraison et du transport.
 - Gestion de la production et de la cave (vendanges, assemblages, mise en bouteille).
@@ -79,14 +80,14 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - **Temps** : pas de date imposée, projet pédagogique. Mise en production dès que la boucle cœur est prête, pour que l'ami vigneron l'utilise réellement.
 - **Budget** : quelques euros par mois au plus, avec un service d'e-mail transactionnel gratuit ou peu cher.
 - **Réglementaire, factures** : chaque facture porte les mentions légales obligatoires en France et suit une numérotation continue.
-- **Réglementaire, facturation électronique** : la réforme française impose aux PME et micro-entreprises d'émettre leurs factures B2B en format électronique, via une plateforme agréée, à partir du 1er septembre 2027. À partir de là, la facture PDF par e-mail ne sera plus conforme pour un restaurant français. Ce passage est hors V1, à traiter avant l'échéance si l'usage réel continue.
+- **Réglementaire, facturation électronique** : la réforme française impose aux PME et micro-entreprises d'émettre leurs factures B2B en format électronique, via une plateforme agréée, à partir du 1er septembre 2027. À partir de là, la facture PDF par e-mail ne sera plus conforme pour un restaurant français : elle devient une copie pour information. Dans le périmètre depuis la décision du 2026-12-06, hors lot initial, à livrer avant l'échéance.
 - **RGPD** : l'outil stocke des e-mails et des coordonnées de restaurants. Hébergement dans l'UE et minimisation des données.
 - **Délivrabilité** : les e-mails partent d'un domaine configuré avec SPF, DKIM et DMARC. Sans ça, ils finissent en spam et l'hypothèse ne peut pas être testée.
-- **Dépendances** : un service d'envoi d'e-mails transactionnels, et un nom de domaine d'envoi.
+- **Dépendances** : un service d'envoi d'e-mails transactionnels, un nom de domaine d'envoi, et un compte du domaine chez la plateforme agréée retenue en V1 (compte et abonnement à la charge du vigneron).
 - Le choix du stack et de l'hébergeur revient à `/ztp-architect`.
 
 ## Success criteria
-1. Les 15 fonctionnalités du périmètre sont déployées en production et l'ami vigneron s'en sert.
+1. Les 15 fonctionnalités du lot initial sont déployées en production et l'ami vigneron s'en sert ; la facturation électronique l'est avant le 1er septembre 2027.
 2. Point de départ : avant la mise en production, le délai moyen de paiement est mesuré sur ses 10 à 20 dernières factures.
 3. Sur 3 mois d'usage réel :
    - 100 % de ses factures aux restaurants passent par PifCash ;

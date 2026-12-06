@@ -16,6 +16,10 @@ Décisions humaines du 2026-12-04 (seconde revue) : retrait d'un membre et révo
 
 Décisions humaines du 2026-12-04 (troisième revue) : taux de TVA par vin, 20 % par défaut, TVA à 0 avec la mention d'exonération du domaine si elle est renseignée ; délai de paiement à 30 jours par défaut ; une relance ou un rappel en échec ne compte pas comme envoyé et est retenté au passage suivant ; « chaque mois » = même jour du mois suivant ; annuler une commande facturée est interdit ; les factures d'agent émises avant s18 prennent le taux actuel de l'agent.
 
+Décision humaine du 2026-12-06 : la facturation électronique (obligation d'émission des PME au 1er septembre 2027) entre dans le périmètre, hors lot initial. Le domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante, derrière un adaptateur ; une seule PA branchée en V1, choisie en research (s19 à s21). s07 est conservé : après septembre 2027, l'e-mail est une copie pour information.
+
+Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21).
+
 ---
 
 ## Story s01-signup-domain — Inscription du vigneron et création de son domaine
@@ -176,7 +180,7 @@ s04-orders, s05-domain-legal-info
 ### Agentic notes
 - Risque (4) : la numérotation (AC2), plus la conformité légale du PDF (AC3). Compteur par domaine incrémenté dans la même transaction que la création de la facture ; jamais un `MAX()+1` hors verrou, jamais une séquence globale.
 - Immuabilité (AC4) : copier les données vendeur/client/lignes dans la facture à l'émission (ou stocker le PDF généré), ne pas les relire au rendu.
-- Réforme de facturation : la facture électronique structurée est hors V1, mais vérifier en research si de nouvelles mentions obligatoires (SIREN client, adresse de livraison, nature des opérations) s'appliquent déjà aux factures émises aujourd'hui (date du jour : 2026-12).
+- Réforme de facturation : la facture électronique structurée est livrée par s19 à s21, hors lot initial ; cette story reste la facture PDF. Vérifier en research si de nouvelles mentions obligatoires (SIREN client, adresse de livraison, nature des opérations) s'appliquent déjà aux factures émises aujourd'hui (date du jour : 2026-12), et garder les données figées à l'émission (AC4) suffisantes pour produire plus tard le format structuré de s20.
 - Stockage du PDF : fichiers hors du dossier public, servis après contrôle d'autorisation.
 
 ---
@@ -504,3 +508,98 @@ s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-m
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
 - L'outil ne verse rien (PRD hors périmètre) : pas de statut « versée ».
 - L'agent voit des montants de factures via ses commissions, mais pas les factures elles-mêmes (s14 AC5).
+
+---
+
+## Story s19-connect-pa — Raccordement du domaine à la plateforme agréée retenue
+Source: docs/prd.md
+
+**As a** vigneron **I want** raccorder mon domaine au compte que j'ai ouvert chez la plateforme agréée retenue par PifCash **so that** PifCash peut y déposer mes factures électroniques.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Le vigneron renseigne l'accès au compte de son domaine chez la PA retenue en V1 (la nature de l'accès est celle de cette PA, fixée en research) ; PifCash vérifie cet accès auprès de la PA avant de l'enregistrer, et la page du domaine affiche « raccordé », le nom de la PA et la date du raccordement.
+- [ ] AC2 — Un accès refusé par la PA n'est pas enregistré : un message s'affiche et le domaine reste « non raccordé ».
+- [ ] AC3 — Le raccordement est refusé avec un message tant que le SIREN du domaine (s05) n'est pas renseigné.
+- [ ] AC4 — L'accès est stocké chiffré : la valeur en clair n'apparaît ni en base, ni dans une page, ni dans une réponse serveur, ni dans les logs ; l'écran ne montre qu'une valeur masquée.
+- [ ] AC5 — Le vigneron remplace l'accès (nouvelle vérification selon AC1) ou le retire ; après retrait, le domaine est « non raccordé » et l'accès précédent n'est plus en base.
+- [ ] AC6 — Seul un vigneron du domaine voit l'état du raccordement ou le modifie ; la demande d'un agent ou d'un comptable est refusée côté serveur, et une requête visant le raccordement d'un autre domaine est refusée.
+
+### Dependencies
+s05-domain-legal-info, s13-invite-member, s14-agent-role, s15-accountant-role
+
+### Agentic notes
+- Risque (4) : sécurité et service externe. L'accès permet de déposer des factures au nom du vigneron : chiffrement authentifié au repos, clé de chiffrement en variable d'environnement, jamais versionnée ; rotation de la clé à prévoir en plan. Jamais dans les logs ni dans les messages d'erreur.
+- Choix de la PA en research : immatriculée sur la liste officielle (impots.gouv.fr), API documentée avec environnement de test, coût compatible avec un petit domaine, mode d'accès (clé d'API, OAuth, mandat).
+- Une seule PA en V1 (PRD, décision du 2026-12-06) : un domaine dont le compte est chez une autre PA ne peut pas se raccorder en V1. D'autres PA pourront s'ajouter plus tard derrière l'adaptateur. À remonter en research si l'ami vigneron a déjà un compte ailleurs.
+- Poser ici l'adaptateur PA (vérifier l'accès ; s20 y ajoute le dépôt, s21 les statuts), avec un adaptateur factice en test : aucun appel réel à la PA dans la suite.
+- Le raccordement appartient au domaine, pas au compte : un agent multicartes (s17) n'y a jamais accès.
+- Le domaine ouvre et paie lui-même son compte chez la PA (PRD, Dépendances) : PifCash ne crée pas de compte PA.
+
+---
+
+## Story s20-transmit-e-invoice — Transmission de la facture via la plateforme agréée
+Source: docs/prd.md
+
+**As a** vigneron **I want** que chaque facture émise parte au format électronique par ma plateforme agréée **so that** ma facturation reste conforme après le 1er septembre 2027.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — À l'émission d'une facture d'un domaine raccordé (s19), la facture est déposée auprès de la PA au format structuré retenu en research ; le dépôt est inscrit dans l'historique des envois de la facture (type « facture électronique », PA, date, statut accepté/échec).
+- [ ] AC2 — Le fichier structuré déposé est valide selon le validateur officiel du format retenu et reprend les données figées de la facture (s06 AC4) : numéro, dates, vendeur, client, lignes, taux de TVA, totaux HT/TVA/TTC, échéance, mention d'exonération le cas échéant.
+- [ ] AC3 — Pour un domaine raccordé, l'émission d'une facture dont le client n'a pas de SIREN est refusée avec un message désignant le client, et la commande reste « enregistrée ».
+- [ ] AC4 — Une PA indisponible ou en erreur technique n'annule pas l'émission : le dépôt est inscrit en échec, retenté automatiquement au passage suivant de la tâche planifiée, et le vigneron peut le relancer depuis la page de la facture.
+- [ ] AC5 — Une facture n'est jamais déposée deux fois auprès de la PA : une nouvelle tentative après une réponse perdue (délai dépassé), deux tentatives simultanées ou un double clic sur « relancer » ne créent pas de second dépôt.
+- [ ] AC6 — Un rejet renvoyé par la PA en réponse au dépôt (format ou données) est inscrit dans l'historique des envois comme dépôt « rejeté », avec le motif renvoyé, visible sur la page de la facture, et n'est pas retenté automatiquement. Ce rejet au dépôt n'est pas un statut de cycle de vie : ceux-ci ne concernent qu'un dépôt accepté (s21).
+- [ ] AC7 — Une facture d'un domaine non raccordé n'est pas déposée ; l'e-mail de facture de s07 part dans tous les cas, raccordé ou non.
+- [ ] AC8 — Une facture émise avant le raccordement du domaine n'est jamais déposée, ni au raccordement ni ensuite.
+
+### Dependencies
+s06-issue-invoice, s07-send-invoice-email, s11-overdue-reminders, s19-connect-pa
+
+### Agentic notes
+- Risque (4) : conformité du format structuré et service externe. Format (Factur-X, UBL ou CII) et profil retenus en research selon la norme en vigueur et ce que la PA accepte ; validation contre les schémas et règles officiels en test, pas seulement contre l'adaptateur factice.
+- Idempotence (AC5) : identifiant de dépôt stable par facture (clé d'idempotence si la PA en offre une, sinon interrogation de la PA avant de retenter, à vérifier en research) ; décider à partir de l'historique des envois, comme s11.
+- Dépôt hors de la transaction d'émission, comme s07. Retenter avec la tâche planifiée de s11 et l'historique des envois de s07, pas un second mécanisme.
+- AC4 / AC6 : une erreur technique (indisponibilité, délai, erreur serveur) se retente ; un rejet métier de la PA ne se retente pas. La correspondance entre les réponses de la PA et ces deux cas se fixe en research.
+- AC8 : l'obligation d'émission ne s'applique qu'à partir du 1er septembre 2027 (décision du 2026-12-06) ; c'est au domaine de se raccorder avant cette date, PifCash ne l'impose pas.
+- s07 est conservé : après septembre 2027, l'e-mail est une copie pour information (décision du 2026-12-06). Texte fixe, pas de modèle éditable.
+- AC3 : le SIREN client devient nécessaire à l'acheminement (annuaire de la réforme) ; vérifier en research s'il suffit ou s'il faut un autre identifiant d'adressage. Le champ existe depuis s03. Le SIREN déposé est celui figé dans la facture à l'émission (s06 AC4).
+- Avoirs hors périmètre (PRD) : une facture refusée par le client ne se corrige pas dans PifCash ; le vigneron traite le litige lui-même (s21).
+
+---
+
+## Story s21-e-invoice-lifecycle — Suivi du cycle de vie de la facture électronique
+Source: docs/prd.md
+
+**As a** vigneron **I want** voir les statuts de mes factures électroniques et que l'encaissement soit déclaré quand je marque une facture payée **so that** je sais où en est chaque facture et je respecte mes obligations de statut.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Chaque statut de cycle de vie renvoyé par la PA pour une facture dont le dépôt a été accepté (s20 AC1) — au moins rejetée, refusée, et ceux retenus en research — est enregistré avec sa date et affiché sur la page de la facture, dans l'ordre chronologique.
+- [ ] AC2 — Recevoir deux fois le même statut pour la même facture (notification répétée ou relecture) ne crée pas de doublon.
+- [ ] AC3 — Un statut dont l'origine n'est pas authentifiée comme la PA, ou qui désigne une facture inconnue du domaine raccordé, est rejeté sans rien enregistrer.
+- [ ] AC4 — Quand une facture déposée est marquée payée (s09 AC3, par le vigneron ou le comptable), le statut « encaissée » est transmis à la PA avec la date de paiement et le montant ; la transmission est inscrite dans l'historique des envois de la facture.
+- [ ] AC5 — Une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois : une nouvelle tentative après une réponse perdue ou deux exécutions simultanées n'envoient pas de second statut.
+- [ ] AC6 — Un échec de transmission de « encaissée » ne bloque pas le marquage payé : il est inscrit en échec et retenté au passage suivant de la tâche planifiée.
+- [ ] AC7 — Une fois « encaissée » transmis à la PA, l'annulation du marquage payé (s09 AC4, par le vigneron ou le comptable) est refusée avec un message indiquant que la correction se fait directement sur la PA ; la date de paiement, le statut de la facture et sa commission (s18) ne changent pas.
+- [ ] AC8 — Une facture au statut « refusée » n'est plus relancée par la tâche de s11, même en retard.
+- [ ] AC9 — La liste des factures (s09) affiche le statut PA « refusée » ou « rejetée » d'une facture qui l'a reçu, ainsi qu'un dépôt rejeté (s20 AC6).
+
+### Dependencies
+s09-payment-tracking, s13-invite-member, s14-agent-role, s15-accountant-role, s20-transmit-e-invoice
+
+### Agentic notes
+- Risque (4) : service externe et idempotence dans les deux sens (statuts reçus, statut émis). Réception par appel entrant ou par interrogation périodique selon la PA (research) ; un appel entrant est une surface exposée sur Internet : authentification de la PA, contrôle du domaine, pas de détail d'erreur renvoyé.
+- AC7 (décision du 2026-12-06) : modifie s09 AC4 et s15 AC3 pour les factures dont « encaissée » est parti. Tant que la transmission est en échec, l'annulation reste possible et plus aucune tentative ne doit partir ensuite. Le cas d'une transmission dont la réponse est perdue (issue inconnue) se fixe en plan, du côté prudent.
+- AC8 (décision du 2026-12-06) : modifie le comportement de s11. La facture garde son statut de paiement (« en retard » possible) ; seul l'envoi de relances s'arrête. Le vigneron traite le litige lui-même.
+- Frontière avec s20 : un rejet au dépôt est la réponse de la PA au dépôt (s20 AC6, historique des envois) ; « rejetée » ici est un statut de cycle de vie reçu après un dépôt accepté. AC9 les montre tous deux dans la liste.
+- À vérifier en research : les statuts obligatoires pour une vente de biens (le caractère obligatoire de « encaissée » pourrait dépendre du régime de TVA : non vérifié).
+- Le statut de paiement reste celui de s09 : les statuts PA ne marquent jamais une facture payée, et les commissions (s18) n'en dépendent pas.
+- Réutiliser l'historique des envois et la tâche planifiée existants ; horloge injectable pour les tests.
