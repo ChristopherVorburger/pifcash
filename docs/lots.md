@@ -12,8 +12,16 @@ Sortie : en production, un vigneron crée son compte et son domaine, enregistre 
 
 Hypothèse fausse si : après 3 mois en production, le délai moyen entre émission et paiement n'a pas baissé par rapport au point de départ mesuré sur 10 à 20 factures (voir docs/prd.md). L'objectif reste un délai de paiement de moins de 45 jours : un délai qui baisse sans passer sous 45 jours valide l'hypothèse sans atteindre l'objectif.
 
-## Lots supplémentaires (optionnels)
+## Lots à livrer
+
+Ordre : lot 2 → lot 3 → lot 4, après le lot initial. Tous sont dans le périmètre du PRD ; aucun n'est optionnel.
 
 Lot 2 · Suivi client : s10-invoice-export, s12-order-reminders
+Dépend du lot initial seulement (s10 → s09 ; s12 → s03, s05, s11).
+
 Lot 3 · Équipe : s13-invite-member, s14-agent-role, s15-accountant-role, s16-members-list, s17-multi-domain, s18-commissions
+Dépend du lot 2 : s15 → s10.
+
 Lot 4 · Facturation électronique : s19-connect-pa, s20-transmit-e-invoice, s21-e-invoice-lifecycle
+Dépend du lot 3 : s19 → s13 ; s21 → s13, s14, s15 (donc du lot 2 par s15 → s10).
+Échéance : en production avant le 1er septembre 2027, date de l'obligation d'émission des PME (voir docs/prd.md, Constraints et Success criteria). Les lots 2 et 3 passent donc avant cette date, au moins s10, s13, s14 et s15.

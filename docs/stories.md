@@ -18,7 +18,7 @@ Décisions humaines du 2026-12-04 (troisième revue) : taux de TVA par vin, 20 %
 
 Décision humaine du 2026-12-06 : la facturation électronique (obligation d'émission des PME au 1er septembre 2027) entre dans le périmètre, hors lot initial. Le domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante, derrière un adaptateur ; une seule PA branchée en V1, choisie en research (s19 à s21). s07 est conservé : après septembre 2027, l'e-mail est une copie pour information.
 
-Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21).
+Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21) ; les dépendances de s19 sont réduites à s05 et s13 : le refus par défaut posé par s01 couvre les autres rôles, s13 fournit les membres à refuser (AC6).
 
 ---
 
@@ -42,7 +42,8 @@ Source: docs/prd.md
 Aucune (première story ; s'appuie sur la fondation posée par `/ztp-architect`).
 
 ### Agentic notes
-- Pose les deux invariants transverses (isolation par domaine, refus par défaut) : modèle compte ↔ domaine via une appartenance portant le rôle (vigneron | agent | comptable), car un compte aura plusieurs domaines (s17). Ne pas mettre le rôle sur le compte.
+- Risque (4) : authentification exposée sur Internet, et fondation des invariants transverses de sécurité (isolation par domaine, refus par défaut) dont dépendent toutes les stories suivantes. Une erreur ici est une faille sur tout le produit.
+- Pose les trois invariants transverses (isolation par domaine, refus par défaut, français et euro avec montants en centimes) : modèle compte ↔ domaine via une appartenance portant le rôle (vigneron | agent | comptable), car un compte aura plusieurs domaines (s17). Ne pas mettre le rôle sur le compte.
 - Politique de mot de passe (AC3) : longueur plutôt que composition, à confirmer en research sur les recommandations ANSSI/NIST en vigueur ; prévoir une longueur maximale raisonnable contre les abus de hachage.
 - Mot de passe : hachage avec un algorithme adapté (argon2id / bcrypt selon la doc de la lib retenue), jamais en clair ni en log. Limitation des tentatives de connexion recommandée (exposé sur Internet).
 - Cookies de session `HttpOnly`, `Secure`, `SameSite`. Protection CSRF selon le framework choisi.
@@ -230,6 +231,7 @@ Source: docs/prd.md
 s01-signup-domain, s07-send-invoice-email
 
 ### Agentic notes
+- Risque (4) : jeton de réinitialisation (sécurité). Il donne la prise de contrôle d'un compte s'il est prévisible, réutilisable ou divulgué.
 - Sécurité (exposé sur Internet) : jeton aléatoire cryptographique, stocké haché, à usage unique, durée courte ; comparaison en temps constant ; jamais dans les logs. Limiter le nombre de demandes par adresse et par IP.
 - AC1 : pas d'énumération de comptes, y compris par le temps de réponse (envoi asynchrone ou temps homogène).
 - Le mécanisme de jeton (génération, hachage, usage unique, expiration) sera réutilisé par s13 (invitations) : le concevoir générique, sans en faire une story à part.
@@ -528,7 +530,7 @@ Source: docs/prd.md
 - [ ] AC6 — Seul un vigneron du domaine voit l'état du raccordement ou le modifie ; la demande d'un agent ou d'un comptable est refusée côté serveur, et une requête visant le raccordement d'un autre domaine est refusée.
 
 ### Dependencies
-s05-domain-legal-info, s13-invite-member, s14-agent-role, s15-accountant-role
+s05-domain-legal-info, s13-invite-member
 
 ### Agentic notes
 - Risque (4) : sécurité et service externe. L'accès permet de déposer des factures au nom du vigneron : chiffrement authentifié au repos, clé de chiffrement en variable d'environnement, jamais versionnée ; rotation de la clé à prévoir en plan. Jamais dans les logs ni dans les messages d'erreur.

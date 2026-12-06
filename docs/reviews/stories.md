@@ -65,7 +65,7 @@ D'autres promesses du PRD sont aussi couvertes :
 
 ## La liste dans son ensemble
 - [x] L'ordre des dépendances est exécutable de haut en bas, sans cycle ni référence vers l'avant.
-  - s19 dépend de s05, s13, s14 et s15.
+  - s19 dépend de s05 et s13.
   - s20 dépend de s06, s07, s11 et s19.
   - s21 dépend de s09, s13, s14, s15 et s20.
   - Quelques dépendances réelles restent non déclarées (voir les constats). Elles visent toutes des stories antérieures, donc l'ordre tient.
@@ -78,7 +78,7 @@ D'autres promesses du PRD sont aussi couvertes :
 ## Suivi des constats de la revue précédente
 - **Résolu — major s21 / s09 AC4** (annulation après « encaissée »). Tranché par la décision du 2026-12-06 : s21 AC7 refuse l'annulation une fois « encaissée » transmis, et s21 AC5 limite l'envoi à un seul « encaissée » par marquage. La règle est reprise dans le PRD.
 - **Résolu — minor s19 / PRD** (« PA de son choix »). Le PRD dit maintenant « une plateforme agréée (PA) existante ». La note de s19 couvre le cas d'un compte ouvert chez une autre PA.
-- **Résolu — minor dépendances s19 / s21 aux rôles.** s13, s14 et s15 sont déclarées.
+- **Résolu — minor dépendances s19 / s21 aux rôles.** s13, s14 et s15 sont déclarées pour s21 ; pour s19, seule s13 est gardée (décision humaine du 2026-12-06 : le refus par défaut de s01 suffit à AC6, s13 fournit les membres à refuser).
 - **Résolu — minor dépendances s20 à s07 / s11.** Les deux sont déclarées.
 - **Résolu en partie — minor s20, factures antérieures.** s20 AC8 couvre la facture émise avant le raccordement. Le cas d'une livraison en décalé reste ouvert (voir les constats).
 - **Résolu — minor s20 AC6 / s21 « rejetée ».** La frontière est posée dans s20 AC6 et dans la note de s21, et AC9 affiche les deux.
