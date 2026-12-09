@@ -3,12 +3,13 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Ordre = ordre de dépendance. Stack et hébergement : décidés par `/ztp-architect`, rien ici ne les présuppose.
+Ordre = ordre de dépendance. Stack et hébergement : décidés par `/ztp-architect`, rien ici ne les présuppose, sauf quand une note renvoie explicitement à une décision d'architecture déjà prise (docs/choix.md).
 
-Invariants transverses, posés par s01 et respectés par chaque story suivante (pas de story dédiée) :
-- **Isolation par domaine** : toute donnée métier appartient à un domaine ; toute lecture et écriture est filtrée par le domaine actif, vérifié côté serveur à chaque requête.
-- **Autorisation refusée par défaut** : chaque action serveur déclare les rôles autorisés ; un rôle non listé est refusé (403), même si l'écran ne propose pas l'action. Jusqu'à s14/s15, seul le rôle vigneron est autorisé partout.
+Invariants transverses, posés par s01 (le quatrième par s22) et respectés par chaque story suivante (pas de story dédiée) :
+- **Isolation par domaine** : toute donnée métier appartient à un domaine. Une requête qui désigne un objet par son identifiant (lecture ou écriture) n'est servie que si le serveur a lu le domaine de cet objet, qui doit être le domaine actif, dont le compte doit être membre ; l'identifiant seul ne suffit jamais. Une liste se filtre par le domaine actif, après vérification de l'appartenance du compte. Contrôle côté serveur à chaque requête.
+- **Autorisation refusée par défaut** : chaque action serveur déclare les rôles autorisés ; un rôle non listé est refusé (403), même si l'écran ne propose pas l'action. Jusqu'à s14/s15, seul le rôle vigneron est autorisé sur les actions métier ; les actions de dépannage des comptes (s22) sont réservées au rôle global dépanneur.
 - **Français et euro uniquement**, montants stockés en centimes (entiers), jamais en flottant.
+- **Dépanneur sans accès métier** (posé par s22) : le rôle global dépanneur n'est membre d'aucun domaine ; toute lecture ou écriture de donnée métier lui est refusée, y compris dans les stories livrées après s22.
 
 Décisions humaines du 2026-12-03 (revue des stories) : fréquences de rappel fermées ; marquage payé annulable et tracé ; l'agent modifie les clients ; le comptable marque payé et annule ce marquage ; commission sur le HT au taux de l'émission ; rappel de commande compté depuis la dernière commande, le dernier rappel ou la création du client ; retrait d'un membre et révocation d'invitation ajoutés ; mot de passe oublié ajouté au PRD avant la mise en production.
 
@@ -19,6 +20,10 @@ Décisions humaines du 2026-12-04 (troisième revue) : taux de TVA par vin, 20 %
 Décision humaine du 2026-12-06 : la facturation électronique (obligation d'émission des PME au 1er septembre 2027) entre dans le périmètre, hors lot initial. Le domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante, derrière un adaptateur ; une seule PA branchée en V1, choisie en research (s19 à s21). s07 est conservé : après septembre 2027, l'e-mail est une copie pour information.
 
 Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21) ; les dépendances de s19 sont réduites à s05 et s13 : le refus par défaut posé par s01 couvre les autres rôles, s13 fournit les membres à refuser (AC6) ; la décision du 2026-12-04 sur le taux des factures d'agent émises avant s18 est remplacée : ce cas n'existe plus, s18 étant livrée avec s13 et s14 (lot 3 d'un bloc).
+
+Décision humaine du 2026-12-09 : un rôle global « dépanneur » (s22), hors domaines, dépanne les comptes sans lire de donnée métier (RGPD) ; usurpation d'identité désactivée ; double authentification exigée ; changement de l'e-mail d'un compte exclu en V1 ; diagnostic des bugs par le suivi d'erreurs (docs/choix.md, Autorisation).
+
+Décision humaine du 2026-12-09 (droits par rôle, docs/choix.md fait foi, le PRD est aligné) : un client est rattaché à un agent ou est un client direct du domaine, visible seulement du vigneron et du comptable ; un client créé par un agent lui est rattaché ; le vigneron rattache, détache ou réaffecte un client ; un agent ne voit et ne modifie que ses clients, et ne voit que les commandes et factures de ses clients, quel que soit l'auteur de la saisie ; un agent émet la facture des commandes de ses clients ; la commission suit le client : l'agent rattaché au client à l'émission est figé sur la facture avec son taux, un changement de rattachement ne modifie pas les factures émises ; le comptable voit clients, commandes et factures du domaine sans les modifier, marque payé, annule ce marquage et exporte, sans accès au catalogue ; toute vérification porte sur le domaine de l'objet, qui doit être le domaine actif. Remplace la décision du 2026-12-03 « l'agent modifie les clients » (tous les clients du domaine).
 
 ---
 
@@ -74,7 +79,7 @@ s01-signup-domain
 - Pas de suppression physique : un vin référencé par une commande doit rester lisible (archivage).
 - Prix en centimes. Taux de TVA stocké par vin (20 % par défaut, taux du vin en France métropolitaine — à confirmer en research), jamais en dur dans le calcul de facture.
 - Un vin archivé reste lisible dans les commandes et factures : couvert par s04 AC1 (seuls les vins non archivés se commandent) et s06 AC4 (facture immuable).
-- Préparer le futur rôle agent (s14) : il lira ce catalogue sans pouvoir modifier prix ni stock.
+- Préparer le futur rôle agent (s14) : il lira ce catalogue sans pouvoir modifier prix ni stock. Le comptable n'y aura aucun accès (s15).
 
 ---
 
@@ -100,7 +105,7 @@ s01-signup-domain
 - SIREN client optionnel : la réforme de facturation peut le rendre obligatoire sur les factures B2B — vérifier en research de s06 ; le champ existe déjà ici.
 - La date de création du client est conservée : elle sert de point de départ au premier rappel de commande (s12).
 - RGPD : ne stocker que les champs listés. Pas de suppression physique d'un client facturé (factures immuables) ; archivage si besoin.
-- Les clients sont partagés entre le vigneron et ses agents (brief) : ils appartiennent au domaine, pas à leur auteur.
+- Un client appartient au domaine. Le rattachement à un agent arrive avec s14 ; sans agent, c'est un client direct du domaine, visible du vigneron et du comptable seulement (décision du 2026-12-09).
 
 ---
 
@@ -125,7 +130,7 @@ s02-catalog, s03-clients
 
 ### Agentic notes
 - Piège : décompte du stock en transaction avec verrou ou décrément conditionnel (AC5), pas lecture-puis-écriture.
-- L'auteur (compte) est stocké sur la commande : il sert à « ses propres commandes » (s14) et aux commissions (s18).
+- L'auteur (compte) est stocké sur la commande, pour l'affichage. Une commande appartient à l'agent rattaché à son client, pas à son auteur : c'est le client qui donne l'accès (s14) et la commission (s18).
 - Statut « facturée » posé par s06 ; une commande facturée n'est plus annulable (pas d'avoir, PRD hors périmètre).
 - Client et vins de la commande doivent appartenir au domaine actif : vérifier côté serveur, pas seulement dans les listes déroulantes.
 
@@ -171,9 +176,9 @@ Source: docs/prd.md
 - [ ] AC3 — Le PDF généré contient chaque mention obligatoire retenue en research (numéro, dates, identités vendeur et client, lignes, totaux HT/TVA/TTC, échéance, pénalités, indemnité de 40 €).
 - [ ] AC4 — Une facture émise est immuable : son contenu et son PDF ne changent plus, même si le catalogue, le client ou les informations du domaine sont modifiés ensuite.
 - [ ] AC5 — L'émission est refusée si les informations légales du domaine sont incomplètes, ou si la commande est déjà facturée ou annulée.
+- [ ] AC6 — Le PDF d'une facture se télécharge depuis la page de la facture, uniquement par un membre autorisé du domaine.
 - [ ] AC7 — Les totaux de la facture appliquent le taux de TVA de chaque vin au moment de l'émission ; si le domaine a renseigné une mention d'exonération de TVA, la TVA de la facture vaut 0 et la mention figure sur le PDF.
 - [ ] AC8 — L'annulation d'une commande « facturée » est refusée et le stock ne change pas.
-- [ ] AC6 — Le PDF d'une facture se télécharge depuis la page de la facture, uniquement par un membre autorisé du domaine.
 
 ### Dependencies
 s04-orders, s05-domain-legal-info
@@ -264,6 +269,44 @@ s06-issue-invoice
 - La date de paiement alimente la mesure de l'hypothèse (délai émission → paiement) et les commissions (s18). L'historique (AC5) garde la mesure honnête : une correction reste visible.
 - Une confirmation avant de marquer payée est bienvenue côté écran, mais n'est pas un critère.
 - Le comptable obtiendra les mêmes actions en s15.
+
+---
+
+## Story s22-support-role — Dépannage des comptes sans accès aux données
+Source: docs/prd.md
+
+**As a** dépanneur (éditeur de PifCash) **I want** retrouver un compte, le bloquer ou le débloquer, couper ses sessions et lui renvoyer un lien de réinitialisation **so that** je dépanne un utilisateur en production sans lire ses données.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Le dépanneur retrouve un compte par son adresse e-mail exacte et ne voit que : e-mail, date de création, état (actif ou bloqué), nombre de sessions ouvertes, domaines dont il est membre avec son rôle. Aucune liste de tous les comptes n'est proposée.
+- [ ] AC2 — Le dépanneur bloque un compte : ses sessions ouvertes sont invalidées (une requête avec une ancienne session est rejetée) et la connexion est ensuite refusée, même avec le bon mot de passe.
+- [ ] AC3 — Le dépanneur débloque un compte bloqué : la connexion avec ses identifiants redevient possible.
+- [ ] AC4 — Le dépanneur coupe toutes les sessions d'un compte sans le bloquer : les anciennes sessions sont rejetées, une nouvelle connexion réussit.
+- [ ] AC5 — Le dépanneur déclenche l'envoi d'un lien de réinitialisation (s08) à l'adresse du compte ; il ne voit ni le lien ni le jeton, et ne peut ni fixer le mot de passe ni modifier l'e-mail du compte (requêtes refusées côté serveur).
+- [ ] AC6 — Toute lecture de donnée métier par le dépanneur est refusée côté serveur (403), dans n'importe quel domaine : liste des clients, des commandes et des factures ; page d'un client (s03) et page d'une facture avec son PDF (s06, s07), demandées directement par l'identifiant de l'objet. Une écriture représentative (création d'un client dans un domaine existant) est refusée de même et ne persiste rien.
+- [ ] AC7 — L'usurpation d'identité est refusée : une demande d'ouverture de session au nom d'un autre compte, faite par le dépanneur, est refusée côté serveur et n'ouvre aucune session.
+- [ ] AC8 — Le compte dépanneur est créé par une commande sur le serveur, sans domaine ni appartenance ; la commande refuse un compte déjà membre d'un domaine, et aucune action de l'application n'attribue le rôle dépanneur. Les actions du dépanneur sont refusées côté serveur à tout autre compte : vigneron, et agent ou comptable (appartenances créées en fixture, ces rôles n'existant dans le produit qu'à partir de s13).
+- [ ] AC9 — Chaque action du dépanneur (recherche, blocage, déblocage, coupure des sessions, envoi du lien) est inscrite dans un journal : action, auteur, compte visé, date ; le journal ne contient aucune donnée métier.
+- [ ] AC10 — À sa première connexion, le dépanneur est conduit à activer la double authentification (enrôlement TOTP, codes de secours remis une fois) ; tant qu'elle n'est pas active, toutes ses actions de dépannage sont refusées côté serveur. Une fois active, sa connexion exige le second facteur en plus du mot de passe, et une connexion sans second facteur valide n'ouvre aucune session.
+- [ ] AC11 — Un dépanneur ne peut agir ni sur son propre compte ni sur un autre compte dépanneur : blocage, déblocage, coupure des sessions et envoi du lien sont refusés côté serveur.
+
+### Dependencies
+s01-signup-domain, s03-clients, s04-orders, s06-issue-invoice, s08-password-reset, s09-payment-tracking
+
+### Agentic notes
+- Risque (4) : rôle avec des privilèges sur tous les comptes, exposé sur Internet. Une permission de trop donne la prise de contrôle d'un compte ou les données de tous les domaines.
+- Mise en œuvre décidée dans docs/choix.md (Autorisation) : rôle global du plugin admin de Better Auth, porté par le compte, avec des rôles personnalisés. Le dépanneur reçoit seulement `user: list, get, ban` et `session: list, revoke` ; jamais `impersonate`, `impersonate-admins`, `set-password`, `set-email`, `set-phone`, `set-role`, `create`, `update`, `delete`. Vérifier la liste sur la doc du plugin à la version installée.
+- Exception voulue à s01 (« rôle sur l'appartenance, pas sur le compte ») : le rôle global ne donne aucun droit métier. Le contrôle de la couche service (appartenance au domaine de l'objet) refuse le dépanneur sans code dédié ; AC6 vérifie que ça tient.
+- AC5 : `set-password` et `set-email` sont exclus, car les deux reviennent à prendre le contrôle du compte, donc à une usurpation déguisée. Le changement d'e-mail d'un compte est hors V1 (décision du 2026-12-09).
+- AC7 : tester l'endpoint d'usurpation lui-même, pas l'absence de bouton.
+- AC10 : plugin two-factor de Better Auth (TOTP). D'après sa doc actuelle, la 2FA est activée par l'utilisateur lui-même (`twoFactorEnabled`) et le plugin n'offre pas d'obligation par rôle : l'obligation se contrôle côté serveur, sur chaque action du dépanneur. Côté prudent, à fixer en plan : pas d'appareil de confiance pour le dépanneur (`trustDevice`, 30 jours par défaut), codes de secours stockés chiffrés, verrouillage après échecs du second facteur (`accountLockout`). Revérifier ces options à la version installée.
+- « Débloquer » = lever un blocage posé par le dépanneur. Si s01 pose un verrouillage par compte après des échecs de connexion, vérifier en research s'il faut aussi le lever ici.
+- AC1 : recherche par e-mail exact (minimisation RGPD).
+- Diagnostic par Sentry (docs/choix.md) : aucune donnée métier dans les événements. C'est la configuration de la fondation, pas de cette story.
+- L'acceptation d'une invitation par le compte dépanneur est refusée : critère porté par s17 AC7.
 
 ---
 
@@ -377,36 +420,41 @@ s01-signup-domain, s08-password-reset
 
 ---
 
-## Story s14-agent-role — Droits de l'agent commercial
+## Story s14-agent-role — Droits de l'agent commercial et rattachement des clients
 Source: docs/prd.md
 
-**As a** agent commercial **I want** consulter le catalogue, gérer les clients, ajouter des commandes et voir mes commandes **so that** je vends pour le domaine sans toucher à ce qui ne me revient pas.
+**As a** agent commercial **I want** consulter le catalogue, gérer mes clients, saisir leurs commandes et émettre leurs factures **so that** je vends pour le domaine sans voir ni toucher ce qui ne me revient pas.
 
 ### Complexity
 4
 
 ### Acceptance criteria
 - [ ] AC1 — Un agent consulte le catalogue du domaine (vins, prix, stock) mais toute modification de prix, de stock ou de vin est refusée côté serveur.
-- [ ] AC2 — Un agent voit la liste des clients du domaine, en ajoute et modifie leurs coordonnées, leur e-mail de facturation et leur fréquence de rappel.
-- [ ] AC3 — Un agent crée une commande pour un client du domaine ; elle lui est attribuée et le stock est décompté comme pour le vigneron.
-- [ ] AC4 — Un agent ne voit que ses propres commandes ; l'accès direct à la commande d'un autre auteur est refusé.
-- [ ] AC5 — Un agent ne peut ni émettre, ni consulter, ni exporter de facture, ni marquer une facture payée, ni gérer les membres, les invitations ou les informations du domaine.
+- [ ] AC2 — Un client créé par un agent lui est rattaché. Un agent voit et modifie uniquement les clients qui lui sont rattachés (coordonnées, e-mail de facturation, fréquence de rappel) ; la lecture ou la modification d'un client direct du domaine ou du client d'un autre agent est refusée côté serveur, y compris par requête directe.
+- [ ] AC3 — Un agent crée une commande pour un de ses clients ; le stock est décompté comme pour le vigneron. Une commande pour un client qui ne lui est pas rattaché est refusée.
+- [ ] AC4 — Une commande appartient à l'agent rattaché à son client, quel que soit l'auteur de la saisie : la liste des commandes de l'agent contient celles de ses clients, y compris celles saisies par le vigneron, et aucune autre ; l'émission de la facture d'une autre commande, désignée par son identifiant, est refusée côté serveur.
+- [ ] AC5 — Un agent émet la facture d'une commande de ses clients (mêmes règles que s06) et consulte les factures de ses clients avec leur PDF ; la page ou le PDF de toute autre facture, demandés par son identifiant, sont refusés côté serveur.
+- [ ] AC6 — Un agent ne peut ni marquer une facture payée ni annuler ce marquage, ni exporter, ni gérer les membres, les invitations, les rattachements ou les informations du domaine.
+- [ ] AC7 — Le vigneron rattache un client direct à un agent du domaine, le détache (il redevient client direct) ou le passe à un autre agent du domaine ; dès sa requête suivante, l'agent précédent n'a plus accès au client, à ses commandes ni à ses factures, et le nouvel agent y a accès.
+- [ ] AC8 — Chaque facture fige à son émission l'agent rattaché au client et son taux de commission dans le domaine (aucun pour un client direct), et affiche l'agent sur sa page ; un changement de rattachement ultérieur (AC7) ne modifie ni l'agent ni le taux des factures déjà émises.
 
 ### Dependencies
-s04-orders, s13-invite-member
+s04-orders, s06-issue-invoice, s09-payment-tracking, s13-invite-member
 
 ### Agentic notes
 - Risque (4) : faille d'autorisation. Les droits se testent sur les actions serveur (requête directe), pas sur la présence d'un bouton. Un test par critère, chacun sur une action représentative, plus la revue du tableau des droits.
-- Écrire la matrice rôle × action une seule fois (un endroit), consultée par chaque action.
-- Clients partagés entre vigneron et agents (brief, PRD) : l'agent modifie tout client du domaine, pas seulement ceux qu'il a créés. Conserver l'auteur de la dernière modification d'un client est recommandé (un e-mail de facturation modifié change la destination des factures), sans en faire un critère.
+- Écrire la matrice rôle × action une seule fois (un endroit), consultée par chaque action. Vérifications dans l'ordre de docs/choix.md (Autorisation) : domaine de l'objet = domaine actif et appartenance, rôle, puis rattachement de l'objet à l'agent.
+- Décision du 2026-12-09 : l'appartenance d'une commande ou d'une facture à un agent passe par le client, jamais par l'auteur de la saisie. L'accès suit le rattachement actuel du client (AC7) ; l'agent figé sur la facture (AC8) sert à la commission (s18), pas à l'accès.
+- Conserver l'auteur de la dernière modification d'un client est recommandé (un e-mail de facturation modifié change la destination des factures), sans en faire un critère.
 - Annulation d'une commande par l'agent : non prévue (refusée par défaut).
+- Un client n'est rattaché qu'à un agent membre du domaine : au retrait d'un agent, ses clients redeviennent clients directs (s16 AC6).
 
 ---
 
 ## Story s15-accountant-role — Droits du comptable
 Source: docs/prd.md
 
-**As a** comptable **I want** consulter et exporter les factures du domaine et en suivre le paiement **so that** je tiens la facturation sans toucher aux ventes.
+**As a** comptable **I want** consulter les clients, commandes et factures du domaine, exporter les factures et en suivre le paiement **so that** je tiens la facturation sans toucher aux ventes.
 
 ### Complexity
 3
@@ -415,15 +463,16 @@ Source: docs/prd.md
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
 - [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
 - [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
-- [ ] AC4 — Un comptable n'a aucun accès aux commandes ni aux clients : lecture comme écriture sont refusées côté serveur.
-- [ ] AC5 — Un comptable ne peut ni émettre une facture, ni modifier le catalogue, les membres, les invitations ou les informations du domaine.
+- [ ] AC4 — Un comptable consulte la liste des clients, la page d'un client et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur.
+- [ ] AC5 — Un comptable n'a aucun accès au catalogue des vins : lecture comme écriture sont refusées côté serveur.
+- [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les membres, les invitations, les rattachements de clients ou les informations du domaine.
 
 ### Dependencies
 s10-invoice-export, s13-invite-member, s14-agent-role
 
 ### Agentic notes
 - Étend la matrice rôle × action posée par s14 ; aucun nouveau mécanisme.
-- La liste des factures affiche le nom du client (donnée de facture figée), ce qui n'est pas un accès à la fiche client (AC4).
+- AC5 : l'export et les factures lisent les lignes figées de la facture, et la commande affiche ses propres lignes : ni l'un ni l'autre ne lit le catalogue (docs/choix.md).
 - L'historique de paiement (s09 AC5) indique l'auteur : vigneron ou comptable.
 
 ---
@@ -438,16 +487,18 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron voit la liste des membres actifs du domaine (e-mail, rôle).
-- [ ] AC2 — Le vigneron retire un agent : l'agent, qui pouvait créer une commande avant le retrait, voit ses requêtes suivantes sur ce domaine refusées ; ses commandes passées restent attribuées à son nom.
+- [ ] AC2 — Le vigneron retire un agent : l'agent, qui pouvait créer une commande avant le retrait, voit ses requêtes suivantes sur ce domaine refusées ; les commandes qu'il a saisies gardent leur auteur, et ses factures émises gardent l'agent figé (s14 AC8).
 - [ ] AC3 — Le vigneron retire un comptable : le comptable, qui pouvait consulter les factures avant le retrait, voit ses requêtes suivantes sur ce domaine refusées.
 - [ ] AC4 — Le vigneron ne peut pas être retiré du domaine.
 - [ ] AC5 — Seul un vigneron du domaine peut voir la liste des membres ou retirer un membre.
+- [ ] AC6 — Au retrait d'un agent, ses clients redeviennent clients directs du domaine : une facture émise ensuite pour l'un d'eux ne porte aucun agent figé, et l'agent réinvité plus tard ne retrouve aucun de ces clients ; les factures déjà émises gardent l'agent et le taux figés (s14 AC8).
 
 ### Dependencies
 s13-invite-member, s14-agent-role, s15-accountant-role
 
 ### Agentic notes
 - Le retrait supprime l'appartenance, pas le compte (l'agent peut avoir d'autres domaines, s17).
+- AC6 (décision du 2026-12-09) : le détachement se fait dans la même transaction que la suppression de l'appartenance, pour qu'aucune facture ne fige un agent qui n'est plus membre.
 - Le retrait doit prendre effet sur les sessions déjà ouvertes : le rôle est relu à chaque requête, pas mis en cache dans la session.
 - Ajout au PRD validé par l'humain le 2026-12-03 : l'inverse minimal de l'invitation, pour la sécurité d'un espace partagé.
 
@@ -468,12 +519,14 @@ Source: docs/prd.md
 - [ ] AC4 — Une requête qui désigne un objet d'un autre domaine que le domaine actif est refusée, même si le compte est membre de cet autre domaine.
 - [ ] AC5 — Le choix d'un domaine dont le compte n'est pas membre (ou plus membre) est refusé.
 - [ ] AC6 — Les droits appliqués sont ceux du rôle dans le domaine actif (ex. vigneron sur A, agent sur B).
+- [ ] AC7 — Un compte dépanneur (s22) qui ouvre un lien d'invitation valide ne peut pas l'accepter : la demande est refusée côté serveur et aucune appartenance n'est créée.
 
 ### Dependencies
-s13-invite-member, s14-agent-role, s16-members-list
+s13-invite-member, s14-agent-role, s16-members-list, s22-support-role
 
 ### Agentic notes
 - Risque (4) : isolation multi-tenant pour un utilisateur légitime de plusieurs domaines. Le domaine actif est vérifié côté serveur à chaque requête contre les appartenances du compte ; ne jamais faire confiance à un identifiant de domaine envoyé par le client sans ce contrôle.
+- AC4 : pour un objet désigné par son identifiant, le serveur lit le domaine de l'objet et le compare au domaine actif (docs/choix.md, Vérifications n° 1) ; les listes, elles, se filtrent par le domaine actif.
 - AC1 : l'invitation est liée à une adresse e-mail ; vérifier que le compte connecté correspond à cette adresse. Le taux de commission fixé dans l'invitation (s13 AC8) s'attache à la nouvelle appartenance, sans toucher aux taux des autres domaines.
 - AC5 « plus membre » s'appuie sur le retrait livré par s16.
 - Le refus par défaut et le filtre par domaine existent depuis s01 : cette story ajoute la pluralité, pas l'isolation. Les commissions du domaine actif sont couvertes par s18.
@@ -490,26 +543,27 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron modifie le taux de commission d'un agent de son domaine, fixé à l'invitation (s13 AC8) (pourcentage entre 0 et 100, deux décimales au plus) ; un taux hors bornes est refusé ; le nouveau taux s'applique aux factures émises ensuite.
-- [ ] AC2 — Chaque facture issue d'une commande d'un agent porte une commission = total HT × taux de l'agent au moment de l'émission, arrondie au centime.
+- [ ] AC2 — Chaque facture dont le client est rattaché à un agent à l'émission porte une commission pour cet agent (l'agent figé, s14 AC8) = total HT × taux figé sur la facture (s14 AC8), arrondie au centime, quel que soit l'auteur de la commande (vigneron ou agent). Une facture émise avant la livraison de s18 reçoit aussi sa commission, calculée sur l'agent et le taux figés par s14 AC8.
 - [ ] AC3 — La commission est « en attente » tant que la facture n'est pas payée et devient « due » quand elle est marquée payée.
 - [ ] AC4 — L'annulation du marquage payé d'une facture repasse sa commission « en attente ».
 - [ ] AC5 — Un changement de taux ne modifie pas les commissions des factures déjà émises.
-- [ ] AC6 — Un agent voit uniquement ses commissions du domaine actif (factures, montants, statut, total dû) ; le vigneron voit celles de tous les agents de son domaine.
-- [ ] AC7 — Une commande saisie par le vigneron ne génère aucune commission.
+- [ ] AC6 — Un agent voit uniquement ses commissions du domaine actif, celles des factures où il est l'agent figé (numéro, montants, statut, total dû) ; le vigneron voit celles de tous les agents de son domaine.
+- [ ] AC7 — Une facture d'un client direct (sans agent rattaché à l'émission) ne génère aucune commission, même si la commande a été saisie par un agent ; un changement de rattachement du client après l'émission ne déplace pas la commission.
 - [ ] AC8 — Les commissions d'un agent retiré du domaine (s16) restent visibles du vigneron, avec leur statut et leur total dû.
+- [ ] AC9 — Un agent qui n'a plus un client (détaché ou réaffecté, s14 AC7) voit toujours ses commissions sur les factures de ce client émises avant : numéro de facture, montant HT, taux, statut payé ; l'accès au détail de ces factures et aux données du client lui est refusé côté serveur.
 
 ### Dependencies
 s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-multi-domain
 
 ### Agentic notes
-- Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03.
+- Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03. La commission suit le client, pas l'auteur de la saisie (décision du 2026-12-09).
 - Pas d'agent sans taux (s13 AC8, décision du 2026-12-04).
-- Factures d'agent émises avant s18 : il n'y en a pas. Aucun agent n'existe avant s13 (lot 3), et s18 est livrée en production en même temps que s13 et s14 (lot 3 d'un bloc, voir docs/lots.md) : aucune facture d'agent n'est émise sans commission.
+- Factures d'agent émises avant s18 : s13 à s17 peuvent partir en production avant s18 (une story, un ship). Ces factures portent déjà l'agent et le taux figés (s14 AC8) : s18 leur calcule leur commission comme aux autres (AC2), sans relire l'appartenance.
 - AC8 : le retrait supprime l'appartenance ; le taux figé et la commission sont donc portés par la facture, pas relus sur l'appartenance.
 - Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
 - L'outil ne verse rien (PRD hors périmètre) : pas de statut « versée ».
-- L'agent voit des montants de factures via ses commissions, mais pas les factures elles-mêmes (s14 AC5).
+- AC9 (décision du 2026-12-09) : la vue des commissions lit les données figées sur la facture (numéro, HT, taux, statut), jamais la facture complète ni le client ; l'accès aux factures suit le rattachement actuel du client (s14).
 
 ---
 
@@ -595,7 +649,7 @@ Source: docs/prd.md
 - [ ] AC9 — La liste des factures (s09) affiche le statut PA « refusée » ou « rejetée » d'une facture qui l'a reçu, ainsi qu'un dépôt rejeté (s20 AC6).
 
 ### Dependencies
-s09-payment-tracking, s13-invite-member, s14-agent-role, s15-accountant-role, s20-transmit-e-invoice
+s09-payment-tracking, s13-invite-member, s14-agent-role, s15-accountant-role, s18-commissions, s20-transmit-e-invoice
 
 ### Agentic notes
 - Risque (4) : service externe et idempotence dans les deux sens (statuts reçus, statut émis). Réception par appel entrant ou par interrogation périodique selon la PA (research) ; un appel entrant est une surface exposée sur Internet : authentification de la PA, contrôle du domaine, pas de détail d'erreur renvoyé.
