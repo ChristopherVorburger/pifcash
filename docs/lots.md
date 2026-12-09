@@ -24,5 +24,5 @@ Dépend du lot 2 : s15 → s10.
 Part en production d'un bloc : s18 sort avec s13 et s14, pour qu'aucune facture d'agent ne soit émise sans commission.
 
 Lot 4 · Facturation électronique : s19-connect-pa, s20-transmit-e-invoice, s21-e-invoice-lifecycle
-Dépend du lot 3 : s19 → s13 ; s21 → s13, s14, s15 (donc du lot 2 par s15 → s10).
+Dépend du lot 3 : s19 → s13 ; s21 → s13, s14, s15, s18 (donc du lot 2 par s15 → s10).
 Échéance : en production avant le 1er septembre 2027, date de l'obligation d'émission des PME (voir docs/prd.md, Constraints et Success criteria). Les lots 2 et 3 passent donc avant cette date, au moins s10, s13, s14 et s15.

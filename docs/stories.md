@@ -19,7 +19,7 @@ Décisions humaines du 2026-12-04 (troisième revue) : taux de TVA par vin, 20 %
 
 Décision humaine du 2026-12-06 : la facturation électronique (obligation d'émission des PME au 1er septembre 2027) entre dans le périmètre, hors lot initial. Le domaine se raccorde, avec son propre compte, à une plateforme agréée (PA) existante, derrière un adaptateur ; une seule PA branchée en V1, choisie en research (s19 à s21). s07 est conservé : après septembre 2027, l'e-mail est une copie pour information.
 
-Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21) ; les dépendances de s19 sont réduites à s05 et s13 : le refus par défaut posé par s01 couvre les autres rôles, s13 fournit les membres à refuser (AC6) ; la décision du 2026-12-04 sur le taux des factures d'agent émises avant s18 est remplacée : ce cas n'existe plus, s18 étant livrée avec s13 et s14 (lot 3 d'un bloc).
+Décisions humaines du 2026-12-06 (revue des stories) : une fois « encaissée » transmis à la PA, l'annulation du marquage payé est refusée dans PifCash, la correction se fait directement sur la PA ; une facture marquée payée une seule fois n'envoie « encaissée » qu'une fois ; une facture refusée par le client n'est plus relancée automatiquement et son statut « refusée » est visible dans la liste des factures, le vigneron traite le litige lui-même ; une facture émise avant le raccordement à la PA n'est pas transmise (obligation à partir du 1er septembre 2027 seulement) ; « la PA de son choix » se lit « la PA retenue en V1 » ; un rejet au dépôt (s20) n'est pas le statut de cycle de vie « rejetée » (s21) ; les dépendances de s19 sont réduites à s05 et s13 : le refus par défaut posé par s01 couvre les autres rôles, s13 fournit les membres à refuser (AC6) ; la décision du 2026-12-04 sur le taux des factures d'agent émises avant s18 est remplacée : ce cas ne doit pas arriver, s18 étant livrée en production avec s13 et s14 (lot 3 d'un bloc) ; s18 AC2 le couvre quand même par sécurité (précision du 2026-12-09).
 
 Décision humaine du 2026-12-09 : un rôle global « dépanneur » (s22), hors domaines, dépanne les comptes sans lire de donnée métier (RGPD) ; usurpation d'identité désactivée ; double authentification exigée ; changement de l'e-mail d'un compte exclu en V1 ; diagnostic des bugs par le suivi d'erreurs (docs/choix.md, Autorisation).
 
@@ -434,12 +434,12 @@ Source: docs/prd.md
 - [ ] AC3 — Un agent crée une commande pour un de ses clients ; le stock est décompté comme pour le vigneron. Une commande pour un client qui ne lui est pas rattaché est refusée.
 - [ ] AC4 — Une commande appartient à l'agent rattaché à son client, quel que soit l'auteur de la saisie : la liste des commandes de l'agent contient celles de ses clients, y compris celles saisies par le vigneron, et aucune autre ; l'émission de la facture d'une autre commande, désignée par son identifiant, est refusée côté serveur.
 - [ ] AC5 — Un agent émet la facture d'une commande de ses clients (mêmes règles que s06) et consulte les factures de ses clients avec leur PDF ; la page ou le PDF de toute autre facture, demandés par son identifiant, sont refusés côté serveur.
-- [ ] AC6 — Un agent ne peut ni marquer une facture payée ni annuler ce marquage, ni exporter, ni gérer les membres, les invitations, les rattachements ou les informations du domaine.
+- [ ] AC6 — Un agent ne peut ni marquer une facture payée ni annuler ce marquage, ni exporter, ni gérer les invitations, les rattachements ou les informations du domaine.
 - [ ] AC7 — Le vigneron rattache un client direct à un agent du domaine, le détache (il redevient client direct) ou le passe à un autre agent du domaine ; dès sa requête suivante, l'agent précédent n'a plus accès au client, à ses commandes ni à ses factures, et le nouvel agent y a accès.
 - [ ] AC8 — Chaque facture fige à son émission l'agent rattaché au client et son taux de commission dans le domaine (aucun pour un client direct), et affiche l'agent sur sa page ; un changement de rattachement ultérieur (AC7) ne modifie ni l'agent ni le taux des factures déjà émises.
 
 ### Dependencies
-s04-orders, s06-issue-invoice, s09-payment-tracking, s13-invite-member
+s04-orders, s06-issue-invoice, s09-payment-tracking, s10-invoice-export, s13-invite-member
 
 ### Agentic notes
 - Risque (4) : faille d'autorisation. Les droits se testent sur les actions serveur (requête directe), pas sur la présence d'un bouton. Un test par critère, chacun sur une action représentative, plus la revue du tableau des droits.
@@ -465,7 +465,7 @@ Source: docs/prd.md
 - [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
 - [ ] AC4 — Un comptable consulte la liste des clients, la page d'un client et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur.
 - [ ] AC5 — Un comptable n'a aucun accès au catalogue des vins : lecture comme écriture sont refusées côté serveur.
-- [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les membres, les invitations, les rattachements de clients ou les informations du domaine.
+- [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les invitations, les rattachements de clients ou les informations du domaine.
 
 ### Dependencies
 s10-invoice-export, s13-invite-member, s14-agent-role
@@ -487,11 +487,11 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron voit la liste des membres actifs du domaine (e-mail, rôle).
-- [ ] AC2 — Le vigneron retire un agent : l'agent, qui pouvait créer une commande avant le retrait, voit ses requêtes suivantes sur ce domaine refusées ; les commandes qu'il a saisies gardent leur auteur, et ses factures émises gardent l'agent figé (s14 AC8).
+- [ ] AC2 — Le vigneron retire un agent : l'agent, qui pouvait créer une commande avant le retrait, voit ses requêtes suivantes sur ce domaine refusées ; les commandes qu'il a saisies gardent leur auteur.
 - [ ] AC3 — Le vigneron retire un comptable : le comptable, qui pouvait consulter les factures avant le retrait, voit ses requêtes suivantes sur ce domaine refusées.
 - [ ] AC4 — Le vigneron ne peut pas être retiré du domaine.
 - [ ] AC5 — Seul un vigneron du domaine peut voir la liste des membres ou retirer un membre.
-- [ ] AC6 — Au retrait d'un agent, ses clients redeviennent clients directs du domaine : une facture émise ensuite pour l'un d'eux ne porte aucun agent figé, et l'agent réinvité plus tard ne retrouve aucun de ces clients ; les factures déjà émises gardent l'agent et le taux figés (s14 AC8).
+- [ ] AC6 — Au retrait d'un agent, ses clients redeviennent clients directs du domaine : une facture émise ensuite pour l'un d'eux ne porte aucun agent figé, et l'agent réinvité plus tard (appartenance recréée en fixture) ne retrouve aucun de ces clients ; les factures déjà émises gardent l'agent et le taux figés (s14 AC8).
 
 ### Dependencies
 s13-invite-member, s14-agent-role, s15-accountant-role
@@ -543,7 +543,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le vigneron modifie le taux de commission d'un agent de son domaine, fixé à l'invitation (s13 AC8) (pourcentage entre 0 et 100, deux décimales au plus) ; un taux hors bornes est refusé ; le nouveau taux s'applique aux factures émises ensuite.
-- [ ] AC2 — Chaque facture dont le client est rattaché à un agent à l'émission porte une commission pour cet agent (l'agent figé, s14 AC8) = total HT × taux figé sur la facture (s14 AC8), arrondie au centime, quel que soit l'auteur de la commande (vigneron ou agent). Une facture émise avant la livraison de s18 reçoit aussi sa commission, calculée sur l'agent et le taux figés par s14 AC8.
+- [ ] AC2 — Chaque facture dont le client est rattaché à un agent à l'émission porte une commission pour cet agent (l'agent figé, s14 AC8) = total HT × taux figé sur la facture (s14 AC8), arrondie au centime, quel que soit l'auteur de la commande (vigneron ou agent). Par sécurité, une facture d'agent émise avant la livraison de s18 (cas qui ne doit pas arriver, le lot 3 étant livré d'un bloc) reçoit aussi sa commission, calculée sur l'agent et le taux figés par s14 AC8.
 - [ ] AC3 — La commission est « en attente » tant que la facture n'est pas payée et devient « due » quand elle est marquée payée.
 - [ ] AC4 — L'annulation du marquage payé d'une facture repasse sa commission « en attente ».
 - [ ] AC5 — Un changement de taux ne modifie pas les commissions des factures déjà émises.
@@ -558,7 +558,7 @@ s09-payment-tracking, s13-invite-member, s14-agent-role, s16-members-list, s17-m
 ### Agentic notes
 - Assiette HT et taux figé à l'émission (AC2, AC5) : décisions humaines du 2026-12-03. La commission suit le client, pas l'auteur de la saisie (décision du 2026-12-09).
 - Pas d'agent sans taux (s13 AC8, décision du 2026-12-04).
-- Factures d'agent émises avant s18 : s13 à s17 peuvent partir en production avant s18 (une story, un ship). Ces factures portent déjà l'agent et le taux figés (s14 AC8) : s18 leur calcule leur commission comme aux autres (AC2), sans relire l'appartenance.
+- Factures d'agent émises avant s18 : cas qui ne doit pas arriver, s18 étant livrée en production avec s13 et s14 (lot 3 d'un bloc, voir docs/lots.md). AC2 le couvre quand même par sécurité : ces factures portent déjà l'agent et le taux figés (s14 AC8), s18 leur calcule leur commission comme aux autres, sans relire l'appartenance.
 - AC8 : le retrait supprime l'appartenance ; le taux figé et la commission sont donc portés par la facture, pas relus sur l'appartenance.
 - Statut de la commission dérivé du statut de paiement de la facture (AC3, AC4), pas stocké en double.
 - Calcul en centimes, arrondi explicite (demi au supérieur, à fixer en plan) ; jamais de flottant.
