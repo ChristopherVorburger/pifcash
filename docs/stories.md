@@ -286,7 +286,7 @@ Source: docs/prd.md
 - [ ] AC3 — Le dépanneur débloque un compte bloqué : la connexion avec ses identifiants redevient possible.
 - [ ] AC4 — Le dépanneur coupe toutes les sessions d'un compte sans le bloquer : les anciennes sessions sont rejetées, une nouvelle connexion réussit.
 - [ ] AC5 — Le dépanneur déclenche l'envoi d'un lien de réinitialisation (s08) à l'adresse du compte ; il ne voit ni le lien ni le jeton, et ne peut ni fixer le mot de passe ni modifier l'e-mail du compte (requêtes refusées côté serveur).
-- [ ] AC6 — Toute lecture de donnée métier par le dépanneur est refusée côté serveur (403), dans n'importe quel domaine : liste des clients, des commandes et des factures ; page d'un client (s03) et page d'une facture avec son PDF (s06, s07), demandées directement par l'identifiant de l'objet. Une écriture représentative (création d'un client dans un domaine existant) est refusée de même et ne persiste rien.
+- [ ] AC6 — Toute lecture de donnée métier par le dépanneur est refusée côté serveur (403), dans n'importe quel domaine : liste des clients, des commandes et des factures ; page existante de modification d'un client (s03, aucune fiche en lecture : hors PRD) et page d'une facture avec son PDF (s06, s07), demandées directement par l'identifiant de l'objet. Une écriture représentative (création d'un client dans un domaine existant) est refusée de même et ne persiste rien.
 - [ ] AC7 — L'usurpation d'identité est refusée : une demande d'ouverture de session au nom d'un autre compte, faite par le dépanneur, est refusée côté serveur et n'ouvre aucune session.
 - [ ] AC8 — Le compte dépanneur est créé par une commande sur le serveur, sans domaine ni appartenance ; la commande refuse un compte déjà membre d'un domaine, et aucune action de l'application n'attribue le rôle dépanneur. Les actions du dépanneur sont refusées côté serveur à tout autre compte : vigneron, et agent ou comptable (appartenances créées en fixture, ces rôles n'existant dans le produit qu'à partir de s13).
 - [ ] AC9 — Chaque action du dépanneur (recherche, blocage, déblocage, coupure des sessions, envoi du lien) est inscrite dans un journal : action, auteur, compte visé, date ; le journal ne contient aucune donnée métier.
@@ -437,6 +437,7 @@ Source: docs/prd.md
 - [ ] AC6 — Un agent ne peut ni marquer une facture payée ni annuler ce marquage, ni exporter, ni gérer les invitations, les rattachements ou les informations du domaine.
 - [ ] AC7 — Le vigneron rattache un client direct à un agent du domaine, le détache (il redevient client direct) ou le passe à un autre agent du domaine ; dès sa requête suivante, l'agent précédent n'a plus accès au client, à ses commandes ni à ses factures, et le nouvel agent y a accès.
 - [ ] AC8 — Chaque facture fige à son émission l'agent rattaché au client et son taux de commission dans le domaine (aucun pour un client direct), et affiche l'agent sur sa page ; un changement de rattachement ultérieur (AC7) ne modifie ni l'agent ni le taux des factures déjà émises.
+- [ ] AC9 — Le rattachement d'un client (AC7) est refusé côté serveur si le compte visé n'est pas membre du domaine avec le rôle agent : comptable du domaine, agent d'un autre domaine ou agent retiré (appartenance supprimée en fixture, le retrait arrivant avec s16) ; le client garde son rattachement précédent.
 
 ### Dependencies
 s04-orders, s06-issue-invoice, s09-payment-tracking, s10-invoice-export, s13-invite-member
@@ -463,7 +464,7 @@ Source: docs/prd.md
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
 - [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
 - [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
-- [ ] AC4 — Un comptable consulte la liste des clients, la page d'un client et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur.
+- [ ] AC4 — Un comptable consulte la liste des clients, la page existante de modification d'un client (s03), en lecture seule et sans historique des commandes ni fiche en lecture (hors PRD), et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur.
 - [ ] AC5 — Un comptable n'a aucun accès au catalogue des vins : lecture comme écriture sont refusées côté serveur.
 - [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les invitations, les rattachements de clients ou les informations du domaine.
 

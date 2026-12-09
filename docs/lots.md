@@ -20,7 +20,7 @@ Lot 2 · Suivi client : s10-invoice-export, s12-order-reminders
 Dépend du lot initial seulement (s10 → s09 ; s12 → s03, s05, s11).
 
 Lot 3 · Équipe : s13-invite-member, s14-agent-role, s15-accountant-role, s16-members-list, s17-multi-domain, s18-commissions
-Dépend du lot 2 : s15 → s10.
+Dépend du lot 2 : s14, s15 → s10.
 Part en production d'un bloc : s18 sort avec s13 et s14, pour qu'aucune facture d'agent ne soit émise sans commission.
 
 Lot 4 · Facturation électronique : s19-connect-pa, s20-transmit-e-invoice, s21-e-invoice-lifecycle
