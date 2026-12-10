@@ -41,6 +41,8 @@ Le VPS n'est pas encore choisi : celui déjà en service ou un nouveau, selon le
 
 `pg_dump` au format custom, chiffré sur le VPS avec age (clé publique) avant l'envoi par rclone vers un compte Backblaze dédié à PifCash, en région EU Central (Amsterdam). La clé privée n'est pas sur le VPS : elle est dans le gestionnaire de mots de passe. Backblaze ne reçoit donc que des sauvegardes illisibles. Restauration testée.
 
+Les sauvegardes sont conservées 30 jours, puis supprimées : une donnée effacée de la base (compte supprimé, domaine fermé) disparaît des sauvegardes au plus tard 30 jours après.
+
 ### Accès aux données
 
 L'accès administrateur au VPS donne techniquement accès à la base, donc aux données de tous les domaines. La règle « le dépanneur ne voit pas les clients, commandes ni factures » est appliquée par l'application, mais elle reste organisationnelle au niveau du serveur.
@@ -57,7 +59,7 @@ PifCash a ses propres comptes chez ses sous-traitants. Chacun héberge ses donn�
 ### Avant la mise en production
 
 - Choisir le VPS (celui déjà en service ou un nouveau), selon les critères d'« Hébergement ».
-- Créer le compte Backblaze de PifCash (EU Central).
+- Créer le compte Backblaze de PifCash (EU Central), avec une rétention des sauvegardes de 30 jours.
 - Créer l'organisation Sentry de PifCash (emplacement de données EU).
 - Acheter le domaine de PifCash.
 - Créer le compte Resend de PifCash et configurer l'envoi (voir « Avant la mise en production » de la partie « E-mails »).
@@ -161,9 +163,10 @@ Tous sont transactionnels, aucun n'est marketing. Les textes sont fixes (PRD : p
 - Facture PDF en pièce jointe (s07).
 - Mot de passe oublié (s08), aussi déclenché par le dépanneur (s22).
 - Relance de facture impayée (s11).
-- Rappel de commande (s12) : transactionnel, mais avec un lien de désabonnement pour le restaurateur.
+- Rappel de commande (s12) : transactionnel, mais avec un lien de désabonnement pour le restaurateur. Le désabonnement arrête seulement les rappels ; lui seul peut les réactiver.
 - Invitation d'un agent ou d'un comptable (s13).
-- À venir : vérification de l'adresse à l'inscription et suppression de compte (stories pas encore écrites).
+- Vérification de l'adresse à l'inscription (s23).
+- Confirmation de suppression de compte (s24).
 
 ### Raison
 
@@ -184,7 +187,7 @@ Un sous-domaine du domaine de PifCash, avec SPF, DKIM et DMARC configurés. Le d
 
 ### Rebonds
 
-Un webhook Resend (`email.bounced`) arrive sur une route de l'application. Sa signature est vérifiée sur le corps brut de la requête (en-têtes `svix-*`) ; une requête invalide est refusée. L'envoi passe alors en « non délivré » dans l'historique des envois, et le vigneron le voit sur la facture.
+Un webhook Resend (`email.bounced`) arrive sur une route de l'application. Sa signature est vérifiée sur le corps brut de la requête (en-têtes `svix-*`) ; une requête invalide est refusée. L'envoi passe alors en « non délivré » dans l'historique des envois, et le vigneron le voit sur la facture. Les relances de cette facture sont suspendues jusqu'à la modification de l'e-mail de facturation du client (s11).
 
 ### Secrets
 
