@@ -27,6 +27,8 @@ Décision humaine du 2026-12-09 (droits par rôle, docs/choix.md fait foi, le PR
 
 Décisions humaines du 2026-12-10 (e-mails, RGPD ; docs/choix.md, E-mails) : vérification de l'adresse à l'inscription (s23, lot initial), compte non vérifié purgé à 7 jours ; suppression de compte (s24) refusée au vigneron tant que son domaine est ouvert, fermeture du domaine par une story dédiée (s25) ; factures conservées 10 ans, même après la suppression d'un compte ou la fermeture du domaine ; l'e-mail de l'agent est figé sur la facture et la commission, « compte supprimé » remplace l'auteur ailleurs ; après la fermeture, le vigneron récupère ses factures par l'export proposé avant, plus dans l'application ; sauvegardes conservées 30 jours ; le restaurateur peut se désabonner des rappels de commande (et seulement d'eux), aucun rôle ne peut les réactiver à sa place ; un rebond signalé par Resend passe l'envoi en « non délivré » et suspend les relances de la facture jusqu'à la modification de l'e-mail de facturation du client ; le comptable ne voit ni l'historique des rappels de commande ni l'état « désabonné » sur la page client, mais voit les relances d'impayés sur la page de la facture ; s23 remplace le test gelé de s01 AC1 (ouverture de session après l'inscription).
 
+Décisions humaines du 2026-12-10 (troisième revue) : le compte dépanneur se supprime par une commande serveur (s22 AC12) ; un compte sans domaine n'accède qu'à une page « aucun domaine » et à ses paramètres (s17 AC8) ; le lot initial est ouvert aux utilisateurs d'un bloc (docs/lots.md) ; la fréquence d'un client désabonné reste modifiable et s'applique s'il se réabonne ; l'e-mail de contact du domaine est obligatoire ; un rappel « non délivré » suspend les rappels du client jusqu'au changement de son e-mail de facturation, comme s11 ; l'inscription avec une adresse déjà prise donne la même réponse qu'une inscription valide et prévient le titulaire par e-mail (s23 AC9, qui remplace s01 AC2).
+
 ---
 
 ## Story s01-signup-domain — Inscription du vigneron et création de son domaine
@@ -55,7 +57,7 @@ Aucune (première story ; s'appuie sur la fondation posée par `/ztp-architect`)
 - Mot de passe : hachage avec un algorithme adapté (argon2id / bcrypt selon la doc de la lib retenue), jamais en clair ni en log. Limitation des tentatives de connexion recommandée (exposé sur Internet).
 - Cookies de session `HttpOnly`, `Secure`, `SameSite`. Protection CSRF selon le framework choisi.
 - La réinitialisation du mot de passe est livrée par s08 : prévoir dès ici de pouvoir invalider toutes les sessions d'un compte.
-- s23 (vérification de l'adresse) remplace l'ouverture de session de AC1 par l'envoi d'un lien de vérification ; s01 livre AC1 tel quel.
+- s23 (vérification de l'adresse) remplace l'ouverture de session de AC1 par l'envoi d'un lien de vérification, et le refus visible de AC2 par une réponse identique à une inscription valide (s23 AC9) ; s01 livre AC1 et AC2 tels quels. Le lot initial n'est ouvert aux utilisateurs qu'une fois s23 livrée (docs/lots.md).
 - RGPD : ne collecter que e-mail, mot de passe, nom du domaine.
 
 ---
@@ -152,7 +154,7 @@ Source: docs/prd.md
 - [ ] AC2 — Un SIREN/SIRET au format invalide est refusé avec un message, sans rien persister.
 - [ ] AC3 — Le délai de paiement vaut 30 jours à la création du domaine ; le vigneron le règle en jours (entier entre 0 et 60) ; une valeur hors bornes est refusée.
 - [ ] AC4 — Tant qu'une information légale obligatoire manque, la page du domaine signale que l'émission de factures est bloquée.
-- [ ] AC5 — Le vigneron enregistre l'e-mail et le téléphone de contact du domaine ; un e-mail de contact invalide est refusé avec un message, sans rien persister.
+- [ ] AC5 — L'e-mail de contact du domaine est obligatoire : il vaut l'e-mail du compte du vigneron à la création du domaine ; le vigneron le modifie, mais un e-mail vide ou invalide est refusé avec un message, sans rien persister. Le téléphone de contact est facultatif.
 
 ### Dependencies
 s01-signup-domain
@@ -161,7 +163,7 @@ s01-signup-domain
 - La liste exacte des mentions obligatoires est à vérifier en research sur une source officielle (service-public.fr / entreprendre.service-public.fr, Code de commerce L441-9) — la liste ci-dessus est un point de départ, pas une vérité.
 - Plafond 60 jours : limite légale B2B générale en France (à confirmer en research). Les « échéances se règlent » (PRD) : c'est ce réglage.
 - L'indemnité forfaitaire de recouvrement (40 €) est une mention fixe, pas un réglage.
-- Le contact du domaine (AC5) est repris dans les rappels de commande (s12). Ce n'est pas une mention légale : son absence ne bloque pas l'émission de factures.
+- Le contact du domaine (AC5) est repris dans les rappels de commande (s12), et son e-mail sert de `reply-to` aux e-mails envoyés au nom du domaine (docs/choix.md, E-mails). Ce n'est pas une mention légale. E-mail obligatoire (décision du 2026-12-10) : la valeur par défaut garantit qu'il existe toujours, sans bloquer l'émission de factures. Si s05 est livrée après la création de domaines, une migration les renseigne avec l'e-mail du vigneron.
 
 ---
 
@@ -300,6 +302,7 @@ Source: docs/prd.md
 - [ ] AC9 — Chaque action du dépanneur (recherche, blocage, déblocage, coupure des sessions, envoi du lien) est inscrite dans un journal : action, auteur, compte visé, date ; le journal ne contient aucune donnée métier.
 - [ ] AC10 — À sa première connexion, le dépanneur est conduit à activer la double authentification (enrôlement TOTP, codes de secours remis une fois) ; tant qu'elle n'est pas active, toutes ses actions de dépannage sont refusées côté serveur. Une fois active, sa connexion exige le second facteur en plus du mot de passe, et une connexion sans second facteur valide n'ouvre aucune session.
 - [ ] AC11 — Un dépanneur ne peut agir ni sur son propre compte ni sur un autre compte dépanneur : blocage, déblocage, coupure des sessions et envoi du lien sont refusés côté serveur.
+- [ ] AC12 — Un compte dépanneur est supprimé par une commande sur le serveur : ses sessions sont invalidées, et la base ne contient plus son e-mail, le hachage de son mot de passe ni ses données de double authentification ; le journal (AC9) garde ses actions, sans son e-mail. La commande refuse un compte qui n'est pas dépanneur.
 
 ### Dependencies
 s01-signup-domain, s03-clients, s04-orders, s06-issue-invoice, s08-password-reset, s09-payment-tracking
@@ -392,6 +395,7 @@ Source: docs/prd.md
 - [ ] AC6 — Une réinitialisation de mot de passe réussie (s08 AC2) marque l'adresse du compte comme vérifiée.
 - [ ] AC7 — Un compte dont l'adresse n'est pas vérifiée 7 jours après l'inscription est supprimé avec son domaine par la tâche quotidienne ; l'adresse est ensuite acceptée par une nouvelle inscription. La tâche ne supprime jamais un compte vérifié, un compte dépanneur, ni un compte membre d'un domaine qui a au moins une facture.
 - [ ] AC8 — À la livraison de s23, les comptes existants (créés par s01 sans vérification, et le compte dépanneur) sont marqués vérifiés : ils se connectent comme avant et la purge (AC7) ne les touche pas. Après la livraison, la commande de création du compte dépanneur (s22 AC8) crée un compte vérifié : il se connecte sans lien de vérification.
+- [ ] AC9 — Une inscription avec une adresse déjà utilisée par un compte affiche la même réponse qu'une inscription valide (AC1), ne crée ni compte ni domaine et ne modifie pas le compte existant ; un e-mail au texte fixe prévient le titulaire de l'adresse qu'une inscription a été tentée, sans lien qui agisse sur son compte. Ce comportement remplace le refus visible de s01 AC2.
 
 ### Dependencies
 s01-signup-domain, s07-send-invoice-email, s08-password-reset, s11-overdue-reminders, s22-support-role
@@ -404,6 +408,7 @@ s01-signup-domain, s07-send-invoice-email, s08-password-reset, s11-overdue-remin
 - AC7 (décision du 2026-12-10) : sans purge, une inscription jamais vérifiée bloquerait l'adresse de son vrai titulaire (s01 AC2) ; c'est aussi de la minimisation RGPD. Un compte non vérifié n'a jamais pu se connecter, donc son domaine n'a ni client ni facture : la suppression ne touche aucune donnée à archiver. Réutilise la tâche quotidienne de s11 ; horloge injectable pour les tests.
 - Les comptes invités sont vérifiés d'office : s13 AC9.
 - AC1 remplace le comportement de s01 AC1 après l'inscription (décision du 2026-12-10) : le test gelé de s01 AC1 sur l'ouverture de session est remplacé par celui de s23 AC1, dans le commit de tests d'acceptation de s23. s01 ne peut pas porter la vérification elle-même : le module e-mail n'arrive qu'avec s07.
+- AC9 (décision du 2026-12-10) : pas d'énumération à l'inscription, y compris par le temps de réponse. Vérifier en research ce que Better Auth fait nativement quand une adresse existe déjà et que la vérification est exigée (réponse, e-mail éventuel, option dédiée) ; ne rien supposer. Le test gelé de s01 AC2 est remplacé, comme pour AC1. Limiter les tentatives par IP : sinon l'e-mail de AC9 devient un moyen d'inonder une boîte.
 - AC8 : migration de données (une seule fois), pas une règle permanente. Prémisse de la note sur AC7 vraie seulement grâce à AC8 et aux exclusions de AC7.
 - Texte d'e-mail fixe (PRD : pas de modèle éditable).
 
@@ -426,10 +431,11 @@ Source: docs/prd.md
 - [ ] AC6 — « Chaque mois » signifie le même jour du mois suivant (mois calendaire ; un jour absent du mois tombe sur son dernier jour).
 - [ ] AC7 — Chaque rappel contient un lien de désabonnement propre au client et les en-têtes de désabonnement en un clic (`List-Unsubscribe`, `List-Unsubscribe-Post`, RFC 8058) ; les e-mails de facture (s07) et de relance (s11) n'en portent pas.
 - [ ] AC8 — Depuis le lien, le restaurateur, sans compte, confirme le désabonnement sur une page : le client ne reçoit plus aucun rappel de commande, mais continue de recevoir factures et relances. Ouvrir le lien sans confirmer ne change rien ; la demande en un clic envoyée par la messagerie (POST) désabonne directement.
-- [ ] AC9 — Le désabonnement est inscrit dans l'historique des envois du client avec sa date ; la page de modification du client affiche « désabonné des rappels », et la réactivation des rappels par le vigneron est refusée côté serveur (pour l'agent : s14 AC2).
+- [ ] AC9 — Le désabonnement est inscrit dans l'historique des envois du client avec sa date ; la page de modification du client affiche « désabonné des rappels », et la réactivation des rappels par le vigneron est refusée côté serveur (pour l'agent : s14 AC2). Modifier la fréquence d'un client désabonné reste permis : la nouvelle fréquence est enregistrée, aucun rappel ne part, et elle s'applique s'il se réabonne (AC10).
 - [ ] AC10 — Depuis la même page de lien, le restaurateur annule son désabonnement : les rappels reprennent à la fréquence enregistrée, à partir du prochain passage de la tâche.
 - [ ] AC11 — Un lien au jeton inconnu ou altéré affiche une page neutre : rien n'est modifié, ni le domaine ni le client ne sont révélés.
 - [ ] AC12 — Un rappel signalé comme rebond par Resend passe en « non délivré » dans l'historique des envois du client (mécanisme de s07 AC5).
+- [ ] AC13 — Après un rappel « non délivré », les rappels de ce client sont suspendus : la tâche ne lui envoie plus rien, et sa page de modification affiche la suspension avec la date du rebond. La suspension est levée quand l'e-mail de facturation du client est modifié après le rebond ; une modification qui ne change pas cet e-mail ne la lève pas.
 
 ### Dependencies
 s03-clients, s05-domain-legal-info, s11-overdue-reminders
@@ -441,6 +447,8 @@ s03-clients, s05-domain-legal-info, s11-overdue-reminders
 - Désabonnement décidé le 2026-12-10 (docs/choix.md, E-mails) : le rappel reste un e-mail transactionnel, mais le restaurateur peut l'arrêter, et lui seul peut le réactiver (AC9, AC10). Jeton aléatoire cryptographique par client, stocké haché, sans expiration ; la page publique ne révèle rien sans jeton valide et ne modifie rien sur un simple GET (les antivirus de messagerie suivent les liens).
 - Risque (4) : page publique sans authentification, protégée par un jeton (décision du 2026-12-10 : 3 → 4).
 - Le désabonnement porte sur le client dans son domaine, pas sur l'adresse : un même e-mail chez un autre client ou un autre domaine n'est pas touché.
+- AC13 (décision du 2026-12-10) : même logique que s11 AC8, AC9 ; suspension dérivée (rebond plus récent que la dernière modification de l'e-mail de facturation), pas stockée en double. Une fois levée, le rappel suivant suit AC1.
+- Volume : 13 critères pour un 4. Surveiller le budget de tests (25) au plan ; si le plan dépasse, découper le désabonnement (AC7 à AC11) en story à part plutôt que tasser les tests.
 
 ---
 
@@ -487,7 +495,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un agent consulte le catalogue du domaine (vins, prix, stock) mais toute modification de prix, de stock ou de vin est refusée côté serveur.
-- [ ] AC2 — Un client créé par un agent lui est rattaché. Un agent voit et modifie uniquement les clients qui lui sont rattachés (coordonnées, e-mail de facturation, fréquence de rappel) ; la lecture ou la modification d'un client direct du domaine ou du client d'un autre agent est refusée côté serveur, y compris par requête directe. Comme pour le vigneron (s12 AC9), un agent ne peut pas réactiver les rappels d'un de ses clients désabonné.
+- [ ] AC2 — Un client créé par un agent lui est rattaché. Un agent voit et modifie uniquement les clients qui lui sont rattachés (coordonnées, e-mail de facturation, fréquence de rappel) ; la lecture ou la modification d'un client direct du domaine ou du client d'un autre agent est refusée côté serveur, y compris par requête directe. Comme pour le vigneron (s12 AC9), un agent ne peut pas réactiver les rappels d'un de ses clients désabonné, mais peut en modifier la fréquence.
 - [ ] AC3 — Un agent crée une commande pour un de ses clients ; le stock est décompté comme pour le vigneron. Une commande pour un client qui ne lui est pas rattaché est refusée.
 - [ ] AC4 — Une commande appartient à l'agent rattaché à son client, quel que soit l'auteur de la saisie : la liste des commandes de l'agent contient celles de ses clients, y compris celles saisies par le vigneron, et aucune autre ; l'émission de la facture d'une autre commande, désignée par son identifiant, est refusée côté serveur.
 - [ ] AC5 — Un agent émet la facture d'une commande de ses clients (mêmes règles que s06) et consulte les factures de ses clients avec leur PDF ; la page ou le PDF de toute autre facture, demandés par son identifiant, sont refusés côté serveur.
@@ -580,6 +588,7 @@ Source: docs/prd.md
 - [ ] AC5 — Le choix d'un domaine dont le compte n'est pas membre (ou plus membre) est refusé.
 - [ ] AC6 — Les droits appliqués sont ceux du rôle dans le domaine actif (ex. vigneron sur A, agent sur B).
 - [ ] AC7 — Un compte dépanneur (s22) qui ouvre un lien d'invitation valide ne peut pas l'accepter : la demande est refusée côté serveur et aucune appartenance n'est créée.
+- [ ] AC8 — Un compte connecté sans aucune appartenance (retiré de tous ses domaines par s16, ou plus tard vigneron d'un domaine fermé par s25), hors compte dépanneur, arrive sur une page « aucun domaine » qui ne donne accès qu'aux paramètres de son compte ; toute requête métier est refusée côté serveur.
 
 ### Dependencies
 s13-invite-member, s14-agent-role, s16-members-list, s22-support-role
@@ -655,7 +664,8 @@ s13-invite-member, s16-members-list, s17-multi-domain, s18-commissions, s22-supp
 - AC5, AC6 (décision du 2026-12-10) : l'e-mail figé de l'agent est conservé parce que le vigneron peut encore lui devoir une commission ; ailleurs, l'auteur est anonymisé. Aucune clé étrangère ne doit bloquer la suppression ni effacer en cascade une facture.
 - Le journal du dépanneur (s22 AC9) garde l'identifiant du compte visé, sans son e-mail : à confirmer en plan.
 - Les sauvegardes chiffrées gardent les données jusqu'à leur rotation, 30 jours (docs/choix.md, Sauvegardes).
-- Le compte dépanneur se supprime par une commande sur le serveur, comme il se crée (s22 AC8).
+- Le compte dépanneur se supprime par une commande sur le serveur (s22 AC12).
+- Un compte sans domaine atteint ses paramètres depuis la page « aucun domaine » (s17 AC8).
 
 ---
 
@@ -674,7 +684,7 @@ Source: docs/prd.md
 - [ ] AC4 — Le catalogue, les clients et l'historique de leurs envois (rappels, désabonnements), les commandes, les informations du domaine (s05), les appartenances, les invitations (en attente ou révoquées) et les jetons de désabonnement (s12) du domaine sont supprimés.
 - [ ] AC5 — Les factures du domaine (données figées, PDF, historique des envois, commissions) sont conservées, inaccessibles dans l'application à tout rôle, dépanneur compris ; la tâche quotidienne supprime chacune 10 ans après sa date d'émission.
 - [ ] AC6 — Après la fermeture, plus aucun e-mail ne part pour ce domaine : ni relance (s11), ni rappel de commande (s12). Les envois vers la PA d'un domaine fermé sont couverts par s20 AC9 et s21 AC10, livrées après.
-- [ ] AC7 — Après la fermeture, le vigneron peut supprimer son compte (s24 AC7 ne le bloque plus) ; ses appartenances dans d'autres domaines (s17) ne changent pas.
+- [ ] AC7 — Après la fermeture, le vigneron sans autre domaine arrive sur la page « aucun domaine » (s17 AC8) et peut supprimer son compte depuis ses paramètres (s24 AC7 ne le bloque plus) ; ses appartenances dans d'autres domaines (s17) ne changent pas.
 - [ ] AC8 — Seul le vigneron du domaine peut le fermer : la demande d'un agent, d'un comptable ou du dépanneur est refusée côté serveur.
 
 ### Dependencies
