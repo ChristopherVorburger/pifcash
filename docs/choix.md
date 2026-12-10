@@ -183,7 +183,7 @@ La région `eu-west-1` fixe seulement le lieu d'envoi. Les données du compte Re
 
 ### Domaine d'envoi
 
-Un sous-domaine du domaine de PifCash, avec SPF, DKIM et DMARC configurés. Le domaine n'est pas encore acheté.
+`mail.<domaine-pifcash>`, un seul sous-domaine pour tous les e-mails transactionnels, avec SPF, DKIM et DMARC configurés. Le Return-Path reste celui par défaut de Resend (`send.mail.<domaine-pifcash>`). Le domaine n'est pas encore acheté.
 
 ### Rebonds
 
