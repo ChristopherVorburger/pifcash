@@ -22,7 +22,7 @@ Lot 2 · Suivi client : s10-invoice-export, s12-order-reminders
 Dépend du lot initial seulement (s10 → s09 ; s12 → s03, s05, s11).
 
 Lot 3 · Équipe : s13-invite-member, s14-agent-role, s15-accountant-role, s16-members-list, s17-multi-domain, s18-commissions, s24-delete-account, s25-close-domain
-Dépend du lot 2 : s14, s15 → s10 ; s25 → s10, s12. s13 → s23 (lot initial).
+Dépend du lot 2 : s14 → s10, s12 ; s15 → s10, s12 ; s25 → s10, s12. Et du lot initial : s15 → s11. s13 → s23 (lot initial).
 La suppression de compte (s24) et la fermeture du domaine (s25) arrivent ici parce qu'elles dépendent du retrait d'un membre (s16), des commissions (s18) et de l'export (s10).
 Part en production d'un bloc : s18 sort avec s13 et s14, pour qu'aucune facture d'agent ne soit émise sans commission ; s24 sort avec s25, pour qu'un vigneron à qui la suppression de compte est refusée puisse fermer son domaine.
 

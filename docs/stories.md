@@ -408,6 +408,7 @@ s01-signup-domain, s07-send-invoice-email, s08-password-reset, s11-overdue-remin
 - AC7 (décision du 2026-12-10) : sans purge, une inscription jamais vérifiée bloquerait l'adresse de son vrai titulaire (s01 AC2) ; c'est aussi de la minimisation RGPD. Un compte non vérifié n'a jamais pu se connecter, donc son domaine n'a ni client ni facture : la suppression ne touche aucune donnée à archiver. Réutilise la tâche quotidienne de s11 ; horloge injectable pour les tests.
 - Les comptes invités sont vérifiés d'office : s13 AC9.
 - AC1 remplace le comportement de s01 AC1 après l'inscription (décision du 2026-12-10) : le test gelé de s01 AC1 sur l'ouverture de session est remplacé par celui de s23 AC1, dans le commit de tests d'acceptation de s23. s01 ne peut pas porter la vérification elle-même : le module e-mail n'arrive qu'avec s07.
+- À voir en research (AC6, AC7, AC9) : si un tiers s'est inscrit avec l'adresse d'un autre sans la vérifier, le vrai titulaire reçoit l'avertissement de AC9 et peut passer par le mot de passe oublié ; AC6 vérifie alors l'adresse et lui donne le compte et le domaine créés par le tiers. Décider si c'est acceptable (domaine vide, puisqu'un compte non vérifié ne s'est jamais connecté) ou s'il faut autre chose, et adapter le texte de l'e-mail de AC9 pour orienter le titulaire.
 - AC9 (décision du 2026-12-10) : pas d'énumération à l'inscription, y compris par le temps de réponse. Vérifier en research ce que Better Auth fait nativement quand une adresse existe déjà et que la vérification est exigée (réponse, e-mail éventuel, option dédiée) ; ne rien supposer. Le test gelé de s01 AC2 est remplacé, comme pour AC1. Limiter les tentatives par IP : sinon l'e-mail de AC9 devient un moyen d'inonder une boîte.
 - AC8 : migration de données (une seule fois), pas une règle permanente. Prémisse de la note sur AC7 vraie seulement grâce à AC8 et aux exclusions de AC7.
 - Texte d'e-mail fixe (PRD : pas de modèle éditable).
@@ -530,7 +531,7 @@ Source: docs/prd.md
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
 - [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
 - [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
-- [ ] AC4 — Un comptable consulte la liste des clients, la page existante de modification d'un client (s03), en lecture seule, sans historique des commandes ni fiche en lecture (hors PRD), et sans historique des rappels de commande ni état « désabonné des rappels » (s12), et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur. Sur la page d'une facture, il voit l'historique des envois, relances d'impayés comprises (s07, s11).
+- [ ] AC4 — Un comptable consulte la liste des clients, la page existante de modification d'un client (s03), en lecture seule, sans historique des commandes ni fiche en lecture (hors PRD), et sans historique des rappels de commande, ni état « désabonné des rappels », ni suspension des rappels (s12 AC9, AC13), et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur. Sur la page d'une facture, il voit l'historique des envois, relances d'impayés comprises (s07, s11).
 - [ ] AC5 — Un comptable n'a aucun accès au catalogue des vins : lecture comme écriture sont refusées côté serveur.
 - [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les invitations, les rattachements de clients ou les informations du domaine.
 
@@ -588,7 +589,7 @@ Source: docs/prd.md
 - [ ] AC5 — Le choix d'un domaine dont le compte n'est pas membre (ou plus membre) est refusé.
 - [ ] AC6 — Les droits appliqués sont ceux du rôle dans le domaine actif (ex. vigneron sur A, agent sur B).
 - [ ] AC7 — Un compte dépanneur (s22) qui ouvre un lien d'invitation valide ne peut pas l'accepter : la demande est refusée côté serveur et aucune appartenance n'est créée.
-- [ ] AC8 — Un compte connecté sans aucune appartenance (retiré de tous ses domaines par s16, ou plus tard vigneron d'un domaine fermé par s25), hors compte dépanneur, arrive sur une page « aucun domaine » qui ne donne accès qu'aux paramètres de son compte ; toute requête métier est refusée côté serveur.
+- [ ] AC8 — Un compte connecté sans aucune appartenance (retiré de tous ses domaines par s16, ou plus tard vigneron d'un domaine fermé par s25), hors compte dépanneur, arrive sur une page « aucun domaine » qui ne propose que la déconnexion, puis, à partir de s24, l'accès aux paramètres de son compte (suppression du compte, s24 AC1) ; toute requête métier est refusée côté serveur.
 
 ### Dependencies
 s13-invite-member, s14-agent-role, s16-members-list, s22-support-role
