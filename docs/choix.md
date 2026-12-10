@@ -47,10 +47,10 @@ L'accès administrateur au VPS donne techniquement accès à la base, donc aux d
 
 ### Sous-traitants qui reçoivent des données
 
-PifCash a ses propres comptes chez ses sous-traitants, et chacun héberge ses données dans l'UE.
+PifCash a ses propres comptes chez ses sous-traitants. Chacun héberge ses données dans l'UE, sauf Resend, une exception assumée (voir « E-mails »).
 
 - **Backblaze** : les sauvegardes, chiffrées avant l'envoi. Compte dédié à PifCash, région EU Central (Amsterdam).
-- **Service d'e-mail** : les factures PDF en pièce jointe. Pas encore choisi ; critère de choix : données hébergées dans l'UE.
+- **Resend** : les e-mails et les factures PDF en pièce jointe. Envoi depuis l'Irlande, données du compte aux États-Unis (exception assumée, voir « E-mails »).
 - **Sentry** : les rapports d'erreur, avec `sendDefaultPii: false` et un `beforeSend` qui nettoie les événements. Organisation dédiée à PifCash, emplacement de données EU (Francfort), choisi à la création et non modifiable ensuite.
 - **Plateforme agréée**, plus tard : les factures au format structuré. Pas encore choisie ; critère de choix : données hébergées dans l'UE.
 
@@ -59,6 +59,8 @@ PifCash a ses propres comptes chez ses sous-traitants, et chacun héberge ses do
 - Choisir le VPS (celui déjà en service ou un nouveau), selon les critères d'« Hébergement ».
 - Créer le compte Backblaze de PifCash (EU Central).
 - Créer l'organisation Sentry de PifCash (emplacement de données EU).
+- Acheter le domaine de PifCash.
+- Créer le compte Resend de PifCash et configurer l'envoi (voir « Avant la mise en production » de la partie « E-mails »).
 
 ### Options écartées
 
@@ -145,3 +147,68 @@ Le rattachement d'un client à un agent est une colonne métier du client, pas u
 - **Agent** : dans les domaines dont il est membre, voit uniquement ses clients et les commandes et factures de ses clients, quel que soit l'auteur de la saisie ; voit les vins, sans modifier ni stock ni prix ; crée des clients (rattachés à lui) et modifie les siens ; saisit les commandes de ses clients et en émet les factures ; voit ses commissions ; n'invite personne.
 - **Comptable** : voit les clients, commandes et factures du domaine, sans les modifier ; marque une facture payée ou annule ce marquage ; exporte. Pas d'accès au catalogue des vins : l'export lit les lignes de facture.
 - **Dépanneur** : gère les comptes et les accès sans jamais lire clients, commandes ni factures dans l'application (RGPD ; au niveau du serveur, voir « Accès aux données »). Rôle global hors domaines, déclaré comme rôle sur mesure `depanneur` dans l'access control du plugin admin, limité à lister et voir les comptes (`list`, `get`), les bloquer et les débloquer (`ban` ; la permission exigée par `unbanUser` n'est pas confirmée par la doc, à vérifier à l'implémentation), lister et révoquer leurs sessions. Le renvoi d'un lien de réinitialisation passe par le parcours « mot de passe oublié » : le lien part à l'e-mail de l'utilisateur et le dépanneur ne le voit jamais, c'est pourquoi il est autorisé alors que `set-password` est interdit. Ni `impersonate`, ni `set-email`, ni `set-password`, ni `set-role`, ni `delete`. Double authentification obligatoire. Diagnostic par Sentry, sans accès aux données.
+
+## E-mails
+
+### Choix
+
+Resend, avec la région d'envoi Irlande (`eu-west-1`). Les modèles sont écrits avec React Email. Un seul module e-mail, dans le socle partagé de la couche service : aucune feature n'appelle Resend directement.
+
+### E-mails envoyés
+
+Tous sont transactionnels, aucun n'est marketing. Les textes sont fixes (PRD : pas de modèle éditable).
+
+- Facture PDF en pièce jointe (s07).
+- Mot de passe oublié (s08), aussi déclenché par le dépanneur (s22).
+- Relance de facture impayée (s11).
+- Rappel de commande (s12) : transactionnel, mais avec un lien de désabonnement pour le restaurateur.
+- Invitation d'un agent ou d'un comptable (s13).
+- À venir : vérification de l'adresse à l'inscription et suppression de compte (stories pas encore écrites).
+
+### Raison
+
+- Simple à démarrer, avec un SDK Node et React Email.
+- Le choix reste réversible : changer de service ne touche que le module e-mail.
+
+### Réponses
+
+Le `reply-to` de chaque e-mail envoyé au nom d'un domaine est l'e-mail de contact du domaine (s05) : les réponses des restaurateurs arrivent au vigneron.
+
+### Données
+
+La région `eu-west-1` fixe seulement le lieu d'envoi. Les données du compte Resend (métadonnées des e-mails, logs, enregistrements d'API) sont stockées aux États-Unis, quelle que soit la région ([doc Resend, « Data Residency »](https://resend.com/docs/dashboard/domains/regions)). C'est une exception assumée au critère « données dans l'UE ».
+
+### Domaine d'envoi
+
+Un sous-domaine du domaine de PifCash, avec SPF, DKIM et DMARC configurés. Le domaine n'est pas encore acheté.
+
+### Rebonds
+
+Un webhook Resend (`email.bounced`) arrive sur une route de l'application. Sa signature est vérifiée sur le corps brut de la requête (en-têtes `svix-*`) ; une requête invalide est refusée. L'envoi passe alors en « non délivré » dans l'historique des envois, et le vigneron le voit sur la facture.
+
+### Secrets
+
+`RESEND_API_KEY` et `RESEND_WEBHOOK_SECRET`, uniquement dans `.env`, jamais versionnés. `.env.example` ne contient que les noms des variables.
+
+### Local et tests
+
+- En local : Mailpit, aucun envoi réel.
+- Tests : un faux module e-mail qui enregistre les appels.
+- E2E : Mailpit possible.
+
+### Option écartée
+
+- **Scaleway TEM** : hébergé dans l'UE, mais moins simple à démarrer.
+
+### Avant la mise en production
+
+1. Acheter le domaine de PifCash.
+2. Créer le compte Resend de PifCash, avec la double authentification activée.
+3. Ajouter le sous-domaine d'envoi en région `eu-west-1`. Le Return-Path personnalisé éventuel se fixe à la création et ne se change plus ensuite ([doc](https://resend.com/docs/dashboard/domains/custom-return-path)).
+4. Publier les enregistrements DNS SPF et DKIM fournis par Resend, puis attendre que le domaine soit vérifié.
+5. Publier le DMARC : d'abord `p=none` avec une adresse `rua` pour recevoir les rapports, puis passer à `quarantine`.
+6. Créer une clé d'API limitée à l'envoi, si possible restreinte au sous-domaine (option à confirmer dans le dashboard Resend).
+7. Déclarer le webhook (`email.bounced`, `email.complained` à envisager) vers l'URL de production, puis récupérer son secret.
+8. Placer `RESEND_API_KEY` et `RESEND_WEBHOOK_SECRET` dans le `.env` de production sur le VPS, avec des droits restreints (`chmod 600`).
+9. Choisir l'adresse d'expéditeur sur le sous-domaine d'envoi.
+10. Faire un envoi de test vers Gmail et Outlook et vérifier les en-têtes (SPF, DKIM et DMARC à `pass`). Tester aussi un rebond avec l'adresse de test Resend.
