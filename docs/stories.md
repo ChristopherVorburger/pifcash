@@ -7,7 +7,7 @@ Ordre = ordre de dépendance. Stack et hébergement : décidés par `/ztp-archit
 
 Invariants transverses, posés par s01 (le quatrième par s22) et respectés par chaque story suivante (pas de story dédiée) :
 - **Isolation par domaine** : toute donnée métier appartient à un domaine. Une requête qui désigne un objet par son identifiant (lecture ou écriture) n'est servie que si le serveur a lu le domaine de cet objet, qui doit être le domaine actif, dont le compte doit être membre ; l'identifiant seul ne suffit jamais. Une liste se filtre par le domaine actif, après vérification de l'appartenance du compte. Contrôle côté serveur à chaque requête.
-- **Autorisation refusée par défaut** : chaque action serveur déclare les rôles autorisés ; un rôle non listé est refusé (403), même si l'écran ne propose pas l'action. Jusqu'à s14/s15, seul le rôle vigneron est autorisé sur les actions métier ; les actions de dépannage des comptes (s22) sont réservées au rôle global dépanneur. Deux routes publiques seulement échappent aux rôles, chacune protégée autrement : le webhook de Resend (s07 AC6, signature vérifiée) et la page de désabonnement (s12 AC8 à AC11, jeton propre au client). Toute autre route sans session est refusée.
+- **Autorisation refusée par défaut** : chaque action serveur déclare les rôles autorisés ; un rôle non listé est refusé (403), même si l'écran ne propose pas l'action. Jusqu'à s14/s15, seul le rôle vigneron est autorisé sur les actions métier ; les actions de dépannage des comptes (s22) sont réservées au rôle global dépanneur. Toute action sur une donnée métier exige une session. Hors des parcours de compte sans session (inscription et connexion, s01 ; réinitialisation, s08 ; vérification de l'adresse, s23 ; acceptation d'une invitation, s13 et s17), seules des routes publiques protégées autrement qu'à la session y touchent : le webhook de Resend (s07 AC6, signature vérifiée), la page de désabonnement (s12 AC8 à AC11, jeton propre au client) et, si la PA retenue notifie par appel entrant, la réception des statuts (s21 AC3, origine authentifiée). Toute autre route métier sans session est refusée.
 - **Français et euro uniquement**, montants stockés en centimes (entiers), jamais en flottant.
 - **Dépanneur sans accès métier** (posé par s22) : le rôle global dépanneur n'est membre d'aucun domaine ; toute lecture ou écriture de donnée métier lui est refusée, y compris dans les stories livrées après s22.
 
@@ -25,7 +25,7 @@ Décision humaine du 2026-12-09 : un rôle global « dépanneur » (s22), hors d
 
 Décision humaine du 2026-12-09 (droits par rôle, docs/choix.md fait foi, le PRD est aligné) : un client est rattaché à un agent ou est un client direct du domaine, visible seulement du vigneron et du comptable ; un client créé par un agent lui est rattaché ; le vigneron rattache, détache ou réaffecte un client ; un agent ne voit et ne modifie que ses clients, et ne voit que les commandes et factures de ses clients, quel que soit l'auteur de la saisie ; un agent émet la facture des commandes de ses clients ; la commission suit le client : l'agent rattaché au client à l'émission est figé sur la facture avec son taux, un changement de rattachement ne modifie pas les factures émises ; le comptable voit clients, commandes et factures du domaine sans les modifier, marque payé, annule ce marquage et exporte, sans accès au catalogue ; toute vérification porte sur le domaine de l'objet, qui doit être le domaine actif. Remplace la décision du 2026-12-03 « l'agent modifie les clients » (tous les clients du domaine).
 
-Décisions humaines du 2026-12-10 (e-mails, RGPD ; docs/choix.md, E-mails) : vérification de l'adresse à l'inscription (s23, lot initial), compte non vérifié purgé à 7 jours ; suppression de compte (s24) refusée au vigneron tant que son domaine est ouvert, fermeture du domaine par une story dédiée (s25) ; factures conservées 10 ans, même après la suppression d'un compte ou la fermeture du domaine ; l'e-mail de l'agent est figé sur la facture et la commission, « compte supprimé » remplace l'auteur ailleurs ; après la fermeture, le vigneron récupère ses factures par l'export proposé avant, plus dans l'application ; sauvegardes conservées 30 jours ; le restaurateur peut se désabonner des rappels de commande (et seulement d'eux), aucun rôle ne peut les réactiver à sa place ; un rebond signalé par Resend passe l'envoi en « non délivré » et suspend les relances de la facture jusqu'à la modification de l'e-mail de facturation du client.
+Décisions humaines du 2026-12-10 (e-mails, RGPD ; docs/choix.md, E-mails) : vérification de l'adresse à l'inscription (s23, lot initial), compte non vérifié purgé à 7 jours ; suppression de compte (s24) refusée au vigneron tant que son domaine est ouvert, fermeture du domaine par une story dédiée (s25) ; factures conservées 10 ans, même après la suppression d'un compte ou la fermeture du domaine ; l'e-mail de l'agent est figé sur la facture et la commission, « compte supprimé » remplace l'auteur ailleurs ; après la fermeture, le vigneron récupère ses factures par l'export proposé avant, plus dans l'application ; sauvegardes conservées 30 jours ; le restaurateur peut se désabonner des rappels de commande (et seulement d'eux), aucun rôle ne peut les réactiver à sa place ; un rebond signalé par Resend passe l'envoi en « non délivré » et suspend les relances de la facture jusqu'à la modification de l'e-mail de facturation du client ; le comptable ne voit ni l'historique des rappels de commande ni l'état « désabonné » sur la page client, mais voit les relances d'impayés sur la page de la facture ; s23 remplace le test gelé de s01 AC1 (ouverture de session après l'inscription).
 
 ---
 
@@ -296,7 +296,7 @@ Source: docs/prd.md
 - [ ] AC5 — Le dépanneur déclenche l'envoi d'un lien de réinitialisation (s08) à l'adresse du compte ; il ne voit ni le lien ni le jeton, et ne peut ni fixer le mot de passe ni modifier l'e-mail du compte (requêtes refusées côté serveur).
 - [ ] AC6 — Toute lecture de donnée métier par le dépanneur est refusée côté serveur (403), dans n'importe quel domaine : liste des clients, des commandes et des factures ; page existante de modification d'un client (s03, aucune fiche en lecture : hors PRD) et page d'une facture avec son PDF (s06, s07), demandées directement par l'identifiant de l'objet. Une écriture représentative (création d'un client dans un domaine existant) est refusée de même et ne persiste rien.
 - [ ] AC7 — L'usurpation d'identité est refusée : une demande d'ouverture de session au nom d'un autre compte, faite par le dépanneur, est refusée côté serveur et n'ouvre aucune session.
-- [ ] AC8 — Le compte dépanneur est créé par une commande sur le serveur, sans domaine ni appartenance, avec son adresse marquée vérifiée ; la commande refuse un compte déjà membre d'un domaine, et aucune action de l'application n'attribue le rôle dépanneur. Les actions du dépanneur sont refusées côté serveur à tout autre compte : vigneron, et agent ou comptable (appartenances créées en fixture, ces rôles n'existant dans le produit qu'à partir de s13).
+- [ ] AC8 — Le compte dépanneur est créé par une commande sur le serveur, sans domaine ni appartenance ; la commande refuse un compte déjà membre d'un domaine, et aucune action de l'application n'attribue le rôle dépanneur. Les actions du dépanneur sont refusées côté serveur à tout autre compte : vigneron, et agent ou comptable (appartenances créées en fixture, ces rôles n'existant dans le produit qu'à partir de s13).
 - [ ] AC9 — Chaque action du dépanneur (recherche, blocage, déblocage, coupure des sessions, envoi du lien) est inscrite dans un journal : action, auteur, compte visé, date ; le journal ne contient aucune donnée métier.
 - [ ] AC10 — À sa première connexion, le dépanneur est conduit à activer la double authentification (enrôlement TOTP, codes de secours remis une fois) ; tant qu'elle n'est pas active, toutes ses actions de dépannage sont refusées côté serveur. Une fois active, sa connexion exige le second facteur en plus du mot de passe, et une connexion sans second facteur valide n'ouvre aucune session.
 - [ ] AC11 — Un dépanneur ne peut agir ni sur son propre compte ni sur un autre compte dépanneur : blocage, déblocage, coupure des sessions et envoi du lien sont refusés côté serveur.
@@ -310,6 +310,7 @@ s01-signup-domain, s03-clients, s04-orders, s06-issue-invoice, s08-password-rese
 - Exception voulue à s01 (« rôle sur l'appartenance, pas sur le compte ») : le rôle global ne donne aucun droit métier. Le contrôle de la couche service (appartenance au domaine de l'objet) refuse le dépanneur sans code dédié ; AC6 vérifie que ça tient.
 - AC5 : `set-password` et `set-email` sont exclus, car les deux reviennent à prendre le contrôle du compte, donc à une usurpation déguisée. Le changement d'e-mail d'un compte est hors V1 (décision du 2026-12-09).
 - AC7 : tester l'endpoint d'usurpation lui-même, pas l'absence de bouton.
+- Le compte dépanneur, existant ou créé ensuite par la commande de AC8, est vérifié d'office : critère porté par s23 AC8, livrée après.
 - AC10 : plugin two-factor de Better Auth (TOTP). D'après sa doc actuelle, la 2FA est activée par l'utilisateur lui-même (`twoFactorEnabled`) et le plugin n'offre pas d'obligation par rôle : l'obligation se contrôle côté serveur, sur chaque action du dépanneur. Côté prudent, à fixer en plan : pas d'appareil de confiance pour le dépanneur (`trustDevice`, 30 jours par défaut), codes de secours stockés chiffrés, verrouillage après échecs du second facteur (`accountLockout`). Revérifier ces options à la version installée.
 - « Débloquer » = lever un blocage posé par le dépanneur. Si s01 pose un verrouillage par compte après des échecs de connexion, vérifier en research s'il faut aussi le lever ici.
 - AC1 : recherche par e-mail exact (minimisation RGPD).
@@ -390,7 +391,7 @@ Source: docs/prd.md
 - [ ] AC5 — Une demande de renvoi du lien affiche la même réponse que l'adresse soit inscrite ou non ; un lien ne part qu'à un compte inscrit et non vérifié.
 - [ ] AC6 — Une réinitialisation de mot de passe réussie (s08 AC2) marque l'adresse du compte comme vérifiée.
 - [ ] AC7 — Un compte dont l'adresse n'est pas vérifiée 7 jours après l'inscription est supprimé avec son domaine par la tâche quotidienne ; l'adresse est ensuite acceptée par une nouvelle inscription. La tâche ne supprime jamais un compte vérifié, un compte dépanneur, ni un compte membre d'un domaine qui a au moins une facture.
-- [ ] AC8 — À la livraison de s23, les comptes existants (créés par s01 sans vérification, et le compte dépanneur) sont marqués vérifiés : ils se connectent comme avant et la purge (AC7) ne les touche pas.
+- [ ] AC8 — À la livraison de s23, les comptes existants (créés par s01 sans vérification, et le compte dépanneur) sont marqués vérifiés : ils se connectent comme avant et la purge (AC7) ne les touche pas. Après la livraison, la commande de création du compte dépanneur (s22 AC8) crée un compte vérifié : il se connecte sans lien de vérification.
 
 ### Dependencies
 s01-signup-domain, s07-send-invoice-email, s08-password-reset, s11-overdue-reminders, s22-support-role
@@ -496,7 +497,7 @@ Source: docs/prd.md
 - [ ] AC9 — Le rattachement d'un client (AC7) est refusé côté serveur si le compte visé n'est pas membre du domaine avec le rôle agent : comptable du domaine, agent d'un autre domaine ou agent retiré (appartenance supprimée en fixture, le retrait arrivant avec s16) ; le client garde son rattachement précédent.
 
 ### Dependencies
-s04-orders, s06-issue-invoice, s09-payment-tracking, s10-invoice-export, s13-invite-member
+s04-orders, s06-issue-invoice, s09-payment-tracking, s10-invoice-export, s12-order-reminders, s13-invite-member
 
 ### Agentic notes
 - Risque (4) : faille d'autorisation. Les droits se testent sur les actions serveur (requête directe), pas sur la présence d'un bouton. Un test par critère, chacun sur une action représentative, plus la revue du tableau des droits.
@@ -521,17 +522,18 @@ Source: docs/prd.md
 - [ ] AC1 — Un comptable consulte la liste des factures du domaine et télécharge leurs PDF.
 - [ ] AC2 — Un comptable exporte les factures d'une période, avec le même contenu que l'export du vigneron.
 - [ ] AC3 — Un comptable marque une facture payée et annule un marquage payé, avec les mêmes règles et le même historique que le vigneron (s09).
-- [ ] AC4 — Un comptable consulte la liste des clients, la page existante de modification d'un client (s03), en lecture seule et sans historique des commandes ni fiche en lecture (hors PRD), et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur.
+- [ ] AC4 — Un comptable consulte la liste des clients, la page existante de modification d'un client (s03), en lecture seule, sans historique des commandes ni fiche en lecture (hors PRD), et sans historique des rappels de commande ni état « désabonné des rappels » (s12), et la liste des commandes du domaine, clients directs et clients d'agents compris ; la création ou la modification d'un client, la création d'une commande et l'annulation d'une commande désignée par son identifiant sont refusées côté serveur. Sur la page d'une facture, il voit l'historique des envois, relances d'impayés comprises (s07, s11).
 - [ ] AC5 — Un comptable n'a aucun accès au catalogue des vins : lecture comme écriture sont refusées côté serveur.
 - [ ] AC6 — Un comptable ne peut ni émettre une facture, ni gérer les invitations, les rattachements de clients ou les informations du domaine.
 
 ### Dependencies
-s10-invoice-export, s13-invite-member, s14-agent-role
+s10-invoice-export, s11-overdue-reminders, s12-order-reminders, s13-invite-member, s14-agent-role
 
 ### Agentic notes
 - Étend la matrice rôle × action posée par s14 ; aucun nouveau mécanisme.
 - AC5 : l'export et les factures lisent les lignes figées de la facture, et la commande affiche ses propres lignes : ni l'un ni l'autre ne lit le catalogue (docs/choix.md).
 - L'historique de paiement (s09 AC5) indique l'auteur : vigneron ou comptable.
+- AC4 (décision du 2026-12-10) : le suivi des rappels de commande et du désabonnement relève de la vente, pas de la comptabilité ; les relances d'impayés, elles, sont visibles sur la facture. Ne pas transmettre ces données au comptable dans la réponse serveur, pas seulement les masquer à l'écran.
 
 ---
 
@@ -641,7 +643,7 @@ Source: docs/prd.md
 - [ ] AC5 — Les commissions d'un agent supprimé restent visibles du vigneron (s18 AC8), avec leur statut et leur total dû ; l'agent y est désigné par l'e-mail figé sur la facture à l'émission (s14 AC8).
 - [ ] AC6 — Partout où le compte supprimé apparaissait comme auteur (commande, s04 ; marquage payé et annulation, s09 AC5), il est désigné par « compte supprimé ».
 - [ ] AC7 — Un vigneron ne peut pas supprimer son compte tant que son domaine est ouvert : la demande est refusée côté serveur avec un message indiquant que le domaine doit d'abord être fermé, et rien n'est supprimé.
-- [ ] AC8 — Un compte dépanneur (s22) ne peut pas se supprimer depuis l'application : la demande est refusée côté serveur. La suppression d'un compte par le dépanneur reste interdite (s22).
+- [ ] AC8 — Un compte dépanneur (s22) ne peut pas se supprimer depuis l'application : la demande est refusée côté serveur. Une demande de suppression d'un autre compte faite par le dépanneur est refusée côté serveur et ne supprime rien.
 - [ ] AC9 — Après la suppression, la base ne contient plus l'e-mail du compte (hors l'e-mail figé de AC5), ni le hachage de son mot de passe, ni ses sessions, ni ses données de double authentification.
 
 ### Dependencies
