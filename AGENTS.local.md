@@ -35,7 +35,7 @@ Full suite:        execute-end
 E2E stage:         ship
 E2E scope:         story
 E2E smoke:         —
-E2E targets:       —
+E2E targets:       chromium
 Build stage:       ship-if-route
 Issue tracker:     github
 Worktree root:     .worktrees/
@@ -106,10 +106,10 @@ again, and a tool it does not name is never proposed — no browser test on a pr
 no browser.
 
 ```
-Product type:       —
-Target environment: —
-UI check:           —
-E2E tool:           —
+Product type:       web app
+Target environment: browser
+UI check:           browser via Playwright (chromium)
+E2E tool:           playwright
 ```
 
 | Setting | What it says |
@@ -122,12 +122,12 @@ E2E tool:           —
 ## Project commands
 
 ```
-Package manager:   —
-Test:              —
-Test focused:      —
-Typecheck:         —
-E2E:               —
-Build:             —
+Package manager:   pnpm
+Test:              pnpm test
+Test focused:      pnpm vitest run {files}
+Typecheck:         pnpm typecheck
+E2E:               pnpm e2e
+Build:             pnpm build
 Deploy:            —
 Smoke test:        —
 Rollback:          —
@@ -163,12 +163,26 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ## Project conventions
 
-<< structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
+Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM 0.x + driver `pg`, pnpm. Décisions : `docs/decisions/`.
+
+- Le code applicatif vit sous `src/`, importé par l'alias `@/` (`@/shared/db/client`).
+- `src/app/` ne contient que les routes : pages, layouts, route handlers. Une page n'accède jamais à la base : elle appelle la couche service de sa feature.
+- Une feature = un dossier `src/features/<feature>/` (clients, factures, relances, équipe, e-facture) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
+- Le socle partagé vit dans `src/shared/` : `db/` (connexion, migration), puis l'accès domaine + rôle et le module e-mail quand les stories les posent.
+- Toute action serveur vérifie, dans la couche service, le domaine de l'objet, le rôle de l'utilisateur dans ce domaine et, pour un agent, le rattachement (ADR 010). Refus par défaut.
+- Base : tables au pluriel, colonnes en snake_case, propriétés TypeScript en camelCase (`casing: "snake_case"`, ADR 008). Montants en centimes entiers, jamais en flottant.
+- Le schéma Drizzle d'une feature s'écrit dans un fichier `schema.ts` de cette feature (`drizzle.config.ts` lit `./src/**/schema.ts`).
+- Migrations : `pnpm db:generate` puis `pnpm db:migrate` ; une migration à la main part de `pnpm drizzle-kit generate --custom --name=<slug>`. Jamais `drizzle-kit push`, jamais `auth migrate`, jamais de modification d'une migration appliquée ni du journal `drizzle/meta/` (ADR 007).
+- Services locaux : `pnpm db:up` lance PostgreSQL (port 5433) et Mailpit (`docker-compose.yml`). Les variables d'environnement sont documentées dans `.env.example` ; `.env` n'est jamais versionné.
+- Tests unitaires et d'accès aux données : Vitest, fichier `<nom>.test.ts` à côté du code testé, sous `src/`. Tests E2E : Playwright, dans `e2e/<parcours>.spec.ts`. Navigateur requis une fois : `pnpm exec playwright install chromium`.
+- Erreurs : une fonction lève une `Error` avec un message explicite ; jamais d'échec silencieux.
+- Commits en Conventional Commits, en français : `feat(<id>): …`, `test(<id>): acceptance tests`, `chore: …`, `docs: …`.
 
 ### Zone rules
 
-<< written by /ztp-architect, Step 6 — the detail lives only in the rule file; this table points to it, with the same `paths` >>
-
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| << zone >> | `<< **/src/… /** >>` | .claude/rules/<< zone >>.md | << one line >> |
+| db | `**/src/shared/db/**` | .claude/rules/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests.md | Où va chaque test, DAO sur le vrai Postgres, nommage `AC1 — …` |
+
+La rule `migrations` (docs/choix.md) sera posée avec la première migration (s01), qui lui servira d'anchor.
