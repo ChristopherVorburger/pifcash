@@ -8,7 +8,7 @@ Date des exécutions : 2026-12-14. Prérequis : Node 26, pnpm 12, Docker ; `.env
 
 | # | Check | Command | Result |
 |---|---|---|---|
-| 1 | Dependencies install and the project configures from a clean checkout | `pnpm install --frozen-lockfile` | exit 0 (lockfile conforme ; `node_modules` déjà présent, pas de clone vierge) |
+| 1 | Dependencies install and the project configures from a clean checkout | `pnpm install --frozen-lockfile` | exit 0, depuis un clone vierge du commit 9e3ed1f (typecheck, lint et test aussi à 0 dans ce clone, `.env` recopié) |
 | 2 | The example test runs and passes | `pnpm test` | exit 0 · 1 passed (`src/shared/db/client.test.ts`, `select 1` sur le PostgreSQL local) |
 | 3 | The type check passes — the compile step in a compiled language | `pnpm typecheck` | exit 0 |
 | 4 | The linter passes | `pnpm lint` | exit 0 |
