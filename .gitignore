@@ -4,3 +4,25 @@
 !.env.example
 CLAUDE.local.md
 .claude/settings.local.json
+
+# dependencies
+/node_modules
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# next.js
+/.next/
+/out/
+/build
+
+# misc
+.DS_Store
+*.pem
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
