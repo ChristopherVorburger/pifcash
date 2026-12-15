@@ -460,7 +460,21 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| db | `**/src/shared/db/**` | .claude/rules/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
-| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests.md | Où va chaque test, DAO sur le vrai Postgres, nommage `AC1 — …` |
+| structure | `**/src/**` | .claude/rules/00-general/structure.md | Une feature par dossier, un fichier par couche, helpers dans la feature puis `src/shared/lib/` |
+| env | `**/src/**`, `**/.env.example` | .claude/rules/00-general/env.md | Variable lue là où on s'en sert, `Error` si absente, déclarée dans `.env.example`, aucun secret en `NEXT_PUBLIC_` |
+| erreurs | `**/src/**` | .claude/rules/00-general/erreurs.md | `Error` explicite ; `UserFacingError` pour l'attendu, message générique sinon |
+| logs | `**/src/**` | .claude/rules/00-general/logs.md | `console.error` seulement, aucune donnée personnelle ou métier |
+| cache | `**/src/**` | .claude/rules/00-general/cache.md | Aucune donnée métier en cache en V1 |
+| singletons | `**/src/shared/**` | .claude/rules/00-general/singletons.md | Un client durable, une instance, `globalThis` hors production |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Où va chaque test, DAO sur le vrai Postgres, nommage `AC1 — …` |
+| routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
+| actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
+| service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Autorisation sur l'objet (ADR 010), refus par défaut |
+| validation | `**/src/features/*/service.ts`, `**/src/features/*/actions.ts` | .claude/rules/02-services/validation.md | Le service valide toute entrée, l'action convertit seulement |
+| adapters | `**/src/**` | .claude/rules/02-services/adapters.md | Un fournisseur externe, une porte ; son SDK seulement dans l'adaptateur |
+| injection | `**/src/features/*/service.ts`, `**/src/**/*.test.ts` | .claude/rules/02-services/injection.md | Import direct, `vi.mock` en test |
+| db | `**/src/shared/db/**` | .claude/rules/03-donnees/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
+| repository | `**/src/features/*/repository.ts` | .claude/rules/03-donnees/repository.md | Seul accès à `db`, chaque requête filtrée par domaine |
+| transactions | `**/src/features/*/repository.ts`, `**/src/features/*/service.ts` | .claude/rules/03-donnees/transactions.md | `withTransaction` appelé par le service, appel externe après le commit |
 
 La rule `migrations` (docs/choix.md) sera posée avec la première migration (s01), qui lui servira d'anchor.
