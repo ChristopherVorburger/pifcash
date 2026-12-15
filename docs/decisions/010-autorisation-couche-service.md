@@ -1,6 +1,6 @@
 # ADR 010 — Autorisation côté serveur, dans la couche service, sur un objet précis
 
-- Status: accepted
+- Status: superseded by 023
 - Date: 2026-12-14
 - Scope: framing
 

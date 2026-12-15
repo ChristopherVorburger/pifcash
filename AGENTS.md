@@ -319,7 +319,7 @@ Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
-Sandbox schema:    —
+Sandbox schema:    drizzle/, src/**/schema.ts
 Sandbox reset:     —
 Intent source:     repo
 Intent read:       —
@@ -443,11 +443,13 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM 0.x + driver `pg`, pnpm. Décisions : `docs/decisions/`.
 
+- Next.js 16 diffère de ce que connaissent les agents : avant d'écrire du code Next, lire le guide concerné dans `node_modules/next/dist/docs/`. Les blocs que `next dev` écrirait dans `AGENTS.md` sont désactivés (`agentRules: false`, `experimental.agentUpgrade: false`), car `install.sh` reconstruit ce fichier.
 - Le code applicatif vit sous `src/`, importé par l'alias `@/` (`@/shared/db/client`).
 - `src/app/` ne contient que les routes : pages, layouts, route handlers. Une page n'accède jamais à la base : elle appelle la couche service de sa feature.
-- Une feature = un dossier `src/features/<feature>/` (clients, factures, relances, équipe, e-facture) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
+- Une feature = un dossier `src/features/<feature>/` (`customers`, `invoices`, `reminders`, `team`, `e-invoicing`) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
 - Le socle partagé vit dans `src/shared/` : `db/` (connexion, migration), puis l'accès domaine + rôle et le module e-mail quand les stories les posent.
-- Toute action serveur vérifie, dans la couche service, le domaine de l'objet, le rôle de l'utilisateur dans ce domaine et, pour un agent, le rattachement (ADR 010). Refus par défaut.
+- Toute action serveur vérifie, dans la couche service, d'abord le rôle de l'utilisateur, puis sur l'objet son domaine et, pour un agent, le rattachement (ADR 023). Refus par défaut.
+- Langue : tout le code est en anglais (identifiants, fichiers, dossiers, tables, colonnes) ; le français seulement dans les textes affichés à l'utilisateur. Un terme métier se traduit par `docs/glossary.md`, et un terme absent y est ajouté avant d'être codé (ADR 022).
 - Base : tables au pluriel, colonnes en snake_case, propriétés TypeScript en camelCase (`casing: "snake_case"`, ADR 008). Montants en centimes entiers, jamais en flottant.
 - Le schéma Drizzle d'une feature s'écrit dans un fichier `schema.ts` de cette feature (`drizzle.config.ts` lit `./src/**/schema.ts`).
 - Migrations : `pnpm db:generate` puis `pnpm db:migrate` ; une migration à la main part de `pnpm drizzle-kit generate --custom --name=<slug>`. Jamais `drizzle-kit push`, jamais `auth migrate`, jamais de modification d'une migration appliquée ni du journal `drizzle/meta/` (ADR 007).
@@ -469,12 +471,13 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Où va chaque test, DAO sur le vrai Postgres, nommage `AC1 — …` |
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
 | actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
-| service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Autorisation sur l'objet (ADR 010), refus par défaut |
+| service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Rôle d'abord, puis domaine sur la ligne (ADR 023), refus par défaut |
 | validation | `**/src/features/*/service.ts`, `**/src/features/*/actions.ts`, `**/src/features/*/validation.ts`, `**/src/features/*/components/**` | .claude/rules/02-services/validation.md | Schémas Zod dans `validation.ts` ; le service fait foi, React Hook Form pour le confort |
 | adapters | `**/src/**` | .claude/rules/02-services/adapters.md | Un fournisseur externe, une porte ; son SDK seulement dans l'adaptateur |
 | injection | `**/src/features/*/service.ts`, `**/src/**/*.test.ts` | .claude/rules/02-services/injection.md | Import direct, `vi.mock` en test |
 | db | `**/src/shared/db/**` | .claude/rules/03-donnees/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
 | repository | `**/src/features/*/repository.ts` | .claude/rules/03-donnees/repository.md | Seul accès à `db`, chaque requête filtrée par domaine |
 | transactions | `**/src/features/*/repository.ts`, `**/src/features/*/service.ts` | .claude/rules/03-donnees/transactions.md | `withTransaction` appelé par le service, appel externe après le commit |
+| dependances | `**/package.json`, `**/pnpm-workspace.yaml` | .claude/rules/00-general/dependances.md | Jamais de `minimumReleaseAgeExclude` commité : prendre une version plus ancienne |
 
 La rule `migrations` (docs/choix.md) sera posée avec la première migration (s01), qui lui servira d'anchor.

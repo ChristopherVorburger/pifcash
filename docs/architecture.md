@@ -9,7 +9,7 @@ New project : stack recommandée par /ztp-architect à partir de docs/choix.md, 
 - PostgreSQL 18 — [ADR 003](decisions/003-postgresql.md), auto-hébergé sur un VPS OVH en UE — [ADR 004](decisions/004-hebergement-vps-ovh.md), sauvegardes chiffrées vers Backblaze — [ADR 005](decisions/005-sauvegardes-chiffrees-backblaze.md)
 - Drizzle ORM 0.x + `pg` — [ADR 006](decisions/006-orm-drizzle.md) ; migrations drizzle-kit 0.x, `migrate()` en production — [ADR 007](decisions/007-migrations-drizzle-kit.md) ; tables au pluriel, colonnes snake_case — [ADR 008](decisions/008-nommage-base-pluriel-snake-case.md)
 - Better Auth (organization, admin, twoFactor) — [ADR 009](decisions/009-auth-better-auth.md), installé par s01
-- Autorisation dans la couche service — [ADR 010](decisions/010-autorisation-couche-service.md) ; une base pour tous les domaines — [ADR 011](decisions/011-multi-tenant-base-unique.md)
+- Autorisation dans la couche service, filtre et vérification par domaine — [ADR 023](decisions/023-autorisation-filtre-et-verification.md), remplace l'ADR 010 ; une base pour tous les domaines — [ADR 011](decisions/011-multi-tenant-base-unique.md)
 - Resend + React Email, Mailpit en local — [ADR 012](decisions/012-emails-resend-react-email.md), installé par s07
 - Sentry, données EU — [ADR 013](decisions/013-erreurs-sentry-eu.md)
 - Relances par cron quotidien + heartbeat BetterStack — [ADR 014](decisions/014-relances-cron-heartbeat.md)
