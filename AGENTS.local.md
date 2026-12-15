@@ -165,6 +165,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM 0.x + driver `pg`, pnpm. Décisions : `docs/decisions/`.
 
+- Next.js 16 diffère de ce que connaissent les agents : avant d'écrire du code Next, lire le guide concerné dans `node_modules/next/dist/docs/`. Les blocs que `next dev` écrirait dans `AGENTS.md` sont désactivés (`agentRules: false`, `experimental.agentUpgrade: false`), car `install.sh` reconstruit ce fichier.
 - Le code applicatif vit sous `src/`, importé par l'alias `@/` (`@/shared/db/client`).
 - `src/app/` ne contient que les routes : pages, layouts, route handlers. Une page n'accède jamais à la base : elle appelle la couche service de sa feature.
 - Une feature = un dossier `src/features/<feature>/` (`customers`, `invoices`, `reminders`, `team`, `e-invoicing`) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
