@@ -192,7 +192,7 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
 | actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
 | service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Autorisation sur l'objet (ADR 010), refus par défaut |
-| validation | `**/src/features/*/service.ts`, `**/src/features/*/actions.ts` | .claude/rules/02-services/validation.md | Le service valide toute entrée, l'action convertit seulement |
+| validation | `**/src/features/*/service.ts`, `**/src/features/*/actions.ts`, `**/src/features/*/validation.ts`, `**/src/features/*/components/**` | .claude/rules/02-services/validation.md | Schémas Zod dans `validation.ts` ; le service fait foi, React Hook Form pour le confort |
 | adapters | `**/src/**` | .claude/rules/02-services/adapters.md | Un fournisseur externe, une porte ; son SDK seulement dans l'adaptateur |
 | injection | `**/src/features/*/service.ts`, `**/src/**/*.test.ts` | .claude/rules/02-services/injection.md | Import direct, `vi.mock` en test |
 | db | `**/src/shared/db/**` | .claude/rules/03-donnees/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
