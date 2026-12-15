@@ -22,7 +22,7 @@ Date des exécutions : 2026-12-14. Prérequis : Node 26, pnpm 12, Docker ; `.env
 | 12 | docs/deployment.md defines production, the trigger, the smoke test and the rollback | — | open points : déclenchement, retour arrière, URL, smoke test final, fermeture de la production |
 | 13 | Zone rules posed in .claude/rules/ (Step 6): each derived from the code with an existing anchor, indexed under "Zone rules" with the same paths, consistent with "Project conventions" | `./install.sh --check` | db, tests · `install.sh` absent du projet : commande non exécutée, index vérifié à la main |
 
-ADR : 001 monolithe par feature · 002 Next.js + TypeScript · 003 PostgreSQL · 004 VPS OVH · 005 sauvegardes · 006 Drizzle · 007 migrations · 008 nommage · 009 Better Auth · 010 autorisation · 011 multi-tenant · 012 Resend · 013 Sentry · 014 cron des relances · 015 pnpm · 016 Vitest + Playwright · 017 ESLint · 018 Docker Compose.
+ADR : 001 monolithe par feature · 002 Next.js + TypeScript · 003 PostgreSQL · 004 VPS OVH · 005 sauvegardes · 006 Drizzle · 007 migrations · 008 nommage · 009 Better Auth · 010 autorisation (remplacé par 023) · 011 multi-tenant · 012 Resend · 013 Sentry · 014 cron des relances · 015 pnpm · 016 Vitest + Playwright · 017 ESLint · 018 Docker Compose.
 
 Non exécutés dans la fondation, et pourquoi :
 - `pnpm e2e` : l'E2E tourne au ship (`E2E stage: ship`) ; le navigateur Chromium n'est pas encore installé (`pnpm exec playwright install chromium`).

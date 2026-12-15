@@ -16,6 +16,10 @@ const dbFromApp = {
   message:
     "Une page n'accède pas à la base : elle appelle la couche service de sa feature.",
 };
+const sharedFromApp = {
+  group: ["@/shared/*", "!@/shared/auth", "!@/shared/auth/*"],
+  message: "Une route importe seulement @/features/<nom> et @/shared/auth.",
+};
 const aliasInMigrate = {
   group: ["@/*"],
   message: "migrate.ts est autonome : pas d'alias @/.",
@@ -34,7 +38,7 @@ const eslintConfig = defineConfig([
   { files: ["src/**/*.{ts,tsx}"], rules: restrict(featureInternals, dbDriver) },
   {
     files: ["src/app/**/*.{ts,tsx}"],
-    rules: restrict(featureInternals, dbDriver, dbFromApp),
+    rules: restrict(featureInternals, dbDriver, dbFromApp, sharedFromApp),
   },
   { files: ["src/shared/db/client.ts"], rules: restrict(featureInternals) },
   {
