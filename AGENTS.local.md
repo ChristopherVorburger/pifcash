@@ -41,7 +41,7 @@ Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
-Sandbox schema:    —
+Sandbox schema:    drizzle/, src/**/schema.ts
 Sandbox reset:     —
 Intent source:     repo
 Intent read:       —

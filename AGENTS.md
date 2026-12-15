@@ -319,7 +319,7 @@ Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
-Sandbox schema:    —
+Sandbox schema:    drizzle/, src/**/schema.ts
 Sandbox reset:     —
 Intent source:     repo
 Intent read:       —
@@ -445,9 +445,10 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 
 - Le code applicatif vit sous `src/`, importé par l'alias `@/` (`@/shared/db/client`).
 - `src/app/` ne contient que les routes : pages, layouts, route handlers. Une page n'accède jamais à la base : elle appelle la couche service de sa feature.
-- Une feature = un dossier `src/features/<feature>/` (clients, factures, relances, équipe, e-facture) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
+- Une feature = un dossier `src/features/<feature>/` (`customers`, `invoices`, `reminders`, `team`, `e-invoicing`) qui contient ses couches. Une feature n'importe pas les fichiers internes d'une autre feature.
 - Le socle partagé vit dans `src/shared/` : `db/` (connexion, migration), puis l'accès domaine + rôle et le module e-mail quand les stories les posent.
 - Toute action serveur vérifie, dans la couche service, le domaine de l'objet, le rôle de l'utilisateur dans ce domaine et, pour un agent, le rattachement (ADR 010). Refus par défaut.
+- Langue : tout le code est en anglais (identifiants, fichiers, dossiers, tables, colonnes) ; le français seulement dans les textes affichés à l'utilisateur. Un terme métier se traduit par `docs/glossary.md`, et un terme absent y est ajouté avant d'être codé (ADR 022).
 - Base : tables au pluriel, colonnes en snake_case, propriétés TypeScript en camelCase (`casing: "snake_case"`, ADR 008). Montants en centimes entiers, jamais en flottant.
 - Le schéma Drizzle d'une feature s'écrit dans un fichier `schema.ts` de cette feature (`drizzle.config.ts` lit `./src/**/schema.ts`).
 - Migrations : `pnpm db:generate` puis `pnpm db:migrate` ; une migration à la main part de `pnpm drizzle-kit generate --custom --name=<slug>`. Jamais `drizzle-kit push`, jamais `auth migrate`, jamais de modification d'une migration appliquée ni du journal `drizzle/meta/` (ADR 007).
