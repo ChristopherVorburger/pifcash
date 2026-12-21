@@ -190,17 +190,24 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | logs | `**/src/**` | .claude/rules/00-general/logs.md | `console.error` seulement, aucune donnée personnelle ou métier |
 | cache | `**/src/**` | .claude/rules/00-general/cache.md | Aucune donnée métier en cache en V1 |
 | singletons | `**/src/shared/**` | .claude/rules/00-general/singletons.md | Un client durable, une instance, `globalThis` hors production |
-| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Où va chaque test, DAO sur le vrai Postgres, test d'action pour le 403, nommage `AC1 — …` |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Commun à toutes les couches : emplacement, nommage `AC1 — …`, tests gelés, `Test budget`, `Test focused` |
+| e2e-tests | `**/e2e/**` | .claude/rules/00-general/e2e-tests.md | Au plus une spec par story, sur un effet visible ; rien de simulé (Mailpit), une fois à la livraison |
 | strategie-tests | toujours chargée | .claude/rules/00-general/strategie-tests.md | Définition de fini en commandes, une règle à un seul niveau de test |
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
 | actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
+| presentation-tests | `**/src/features/*/actions.test.ts`, `**/src/app/**/*.test.ts` | .claude/rules/01-presentation/presentation-tests.md | Service simulé ; le 403 prouvé une fois ; route handler : parsing, GET sans effet, page neutre |
 | service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Rôle d'abord, puis domaine sur la ligne (ADR 023), refus par défaut |
 | validation | `**/src/features/*/service.ts`, `**/src/features/*/actions.ts`, `**/src/features/*/validation.ts`, `**/src/features/*/components/**` | .claude/rules/02-services/validation.md | Schémas Zod dans `validation.ts` ; le service fait foi, React Hook Form pour le confort |
 | adapters | `**/src/**` | .claude/rules/02-services/adapters.md | Un fournisseur externe, une porte ; son SDK seulement dans l'adaptateur |
-| injection | `**/src/features/*/service.ts`, `**/src/**/*.test.ts` | .claude/rules/02-services/injection.md | Import direct, `vi.mock` en test |
+| injection | `**/src/features/*/service.ts` | .claude/rules/02-services/injection.md | Import direct, ni fabrique ni conteneur |
+| policy-tests | `**/src/shared/auth/**/*.test.ts` | .claude/rules/02-services/policy-tests.md | La matrice rôle × action une seule fois, en entier, fonction pure |
+| service-tests | `**/src/features/*/service.test.ts` | .claude/rules/02-services/service-tests.md | Une règle par test avec tout son effet ; repository et adaptateurs en `vi.mock`, horloge figée |
+| validation-tests | `**/src/features/*/validation.test.ts` | .claude/rules/02-services/validation-tests.md | Entrées invalides refusées, euros convertis en centimes ; pur, sans mock |
+| adapters-tests | `**/src/shared/email/**/*.test.ts`, `**/src/features/e-invoicing/**/*.test.ts` | .claude/rules/02-services/adapters-tests.md | Signature de webhook invalide sans effet, SDK simulé, bascule réelle/locale |
 | db | `**/src/shared/db/**` | .claude/rules/03-donnees/db.md | Une seule connexion `db` en snake_case ; `migrate.ts` autonome |
 | repository | `**/src/features/*/repository.ts` | .claude/rules/03-donnees/repository.md | Seul accès à `db`, chaque requête filtrée par domaine |
 | transactions | `**/src/features/*/repository.ts`, `**/src/features/*/service.ts` | .claude/rules/03-donnees/transactions.md | `withTransaction` appelé par le service, appel externe après le commit |
+| repository-tests | `**/src/features/*/repository.test.ts`, `**/src/shared/db/**/*.test.ts` | .claude/rules/03-donnees/repository-tests.md | Vrai Postgres local, données propres à chaque test, seulement ce que le SQL prouve |
 | dependances | `**/package.json`, `**/pnpm-workspace.yaml` | .claude/rules/00-general/dependances.md | Jamais de `minimumReleaseAgeExclude` commité : prendre une version plus ancienne |
 
 La rule `migrations` (docs/choix.md) sera posée avec la première migration (s01), qui lui servira d'anchor.

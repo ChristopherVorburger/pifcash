@@ -12,5 +12,6 @@ paths:
 - Un layout ou une page peut rediriger vers la connexion pour le confort de l'utilisateur, mais ce n'est pas un contrôle : le service revérifie toujours domaine et rôle (ADR 023).
 - Une action serveur qui n'appartient à aucune feature (ex. la connexion de test) peut vivre dans le fichier de sa page, en fonction marquée `"use server"`.
 - Pas de `_components/` ni de `_lib/` sous `src/app/` : un composant va dans `components/` de sa feature.
+- Seule exception au « que des routes » : un `route.test.ts` se place à côté de son `route.ts`.
 
 Anchor: src/app/layout.tsx
