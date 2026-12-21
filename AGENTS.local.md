@@ -190,7 +190,8 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | logs | `**/src/**` | .claude/rules/00-general/logs.md | `console.error` seulement, aucune donnée personnelle ou métier |
 | cache | `**/src/**` | .claude/rules/00-general/cache.md | Aucune donnée métier en cache en V1 |
 | singletons | `**/src/shared/**` | .claude/rules/00-general/singletons.md | Un client durable, une instance, `globalThis` hors production |
-| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Où va chaque test, DAO sur le vrai Postgres, nommage `AC1 — …` |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Où va chaque test, DAO sur le vrai Postgres, test d'action pour le 403, nommage `AC1 — …` |
+| strategie-tests | toujours chargée | .claude/rules/00-general/strategie-tests.md | Définition de fini en commandes, une règle à un seul niveau de test |
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
 | actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
 | service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Rôle d'abord, puis domaine sur la ligne (ADR 023), refus par défaut |
