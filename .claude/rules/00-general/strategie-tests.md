@@ -11,11 +11,11 @@ Une story est finie quand :
 | Lint | `pnpm lint` | à chaque commit (hook pre-commit) |
 | Secrets | `gitleaks git --pre-commit --redact --staged` | à chaque commit (hook pre-commit) |
 | Build de production | `pnpm build` | à chaque push (hook pre-push) |
-| E2E de la story | `pnpm e2e` | à la livraison (`/ztp-ship`) |
+| E2E de la story | `pnpm db:test:reset` puis `pnpm e2e` (base de test, port 3104, jamais un serveur existant) | à la livraison (`/ztp-ship`) |
 
 Et quand :
 - la revue `/ztp-review` ne laisse aucun défaut critique ouvert (`Ship allowed: yes`) ;
-- l'écran a été regardé (contrôle visuel via Playwright chromium), avec ses captures ;
+- l'écran a été regardé (contrôle visuel via Playwright chromium) : une capture par thème et par format déclarés (aujourd'hui thème clair seul, bureau et mobile), rangées dans `.ztp/evidence/<id>/<écran>/` avec la liste des défauts et leur sort ;
 - le test humain est passé (voir « Test humain »).
 
 ## Règles à protéger
@@ -43,7 +43,8 @@ Et quand :
 | Fermeture d'un domaine : tout est supprimé sauf les factures | Factures à conserver 10 ans effacées | Intégration, repository | à fixer par s25 | à écrire |
 | Export CSV : les cellules qui commencent par `=`, `+`, `-` ou `@` sont échappées | Formule exécutée chez le comptable | Unitaire, helper d'export | feature `invoices`, à fixer par s10 | à écrire |
 | Smoke : sans session → redirection vers la connexion ; se connecter, créer une commande, émettre la facture, la voir dans la liste | Le vigneron ne peut plus facturer | E2E, 1 scénario, déclaré dans `E2E smoke` | `e2e/issue-invoice.spec.ts` | à écrire |
-| Statuts de facture lisibles (à payer, en retard, payée), écran utilisable sur téléphone | Erreur de lecture, outil inutilisable chez le client | Contrôle visuel | — | — |
+| Sandbox ST-05 : un vin ajouté au catalogue est toujours là après rechargement | Le formulaire n'enregistre plus rien sans qu'aucun test unitaire ne le voie | E2E, 1 scénario (exemple de la leçon, sandbox jetable) | `e2e/catalog-add-wine.spec.ts` | écrit, rouge vérifié |
+| Statuts de facture lisibles (à payer, en retard, payée), écran utilisable sur téléphone | Erreur de lecture, outil inutilisable chez le client | Contrôle visuel, captures bureau et mobile | `.ztp/evidence/<id>/<écran>/` (ex. `st04-crud/catalogue/`) | fait sur le sandbox |
 
 ## Ce qu'on ne teste pas, et pourquoi
 
@@ -69,9 +70,15 @@ Et quand :
 
 ## Test humain
 
-Avant de livrer, le membre vérifie lui-même :
-- les textes affichés sont justes ;
-- le parcours est cohérent.
+Avant chaque livraison d'une story qui touche un écran (`/ztp-ship`), le membre fait lui-même le parcours de la story :
+- Où : `pnpm dev` lancé dans le worktree de la story, d'abord en format téléphone (son téléphone ou le mode appareil des DevTools), puis sur bureau.
+- Ce qu'il vérifie :
+  - il comprend chaque champ et chaque bouton sans aide, et ne peut pas saisir dans le mauvais champ ;
+  - les textes affichés sont justes, en français, avec les termes de `docs/glossary.md` ;
+  - les montants et les statuts de facture (à payer, en retard, payée) se lisent d'un coup d'œil ;
+  - le parcours s'enchaîne dans un ordre logique et l'action attendue est évidente ;
+  - une saisie invalide affiche un message compréhensible, pas un écran d'erreur.
+- Résultat : un défaut qui empêche de finir le parcours ou induit en erreur bloque la livraison ; les autres sont notés en issue.
 
 ## Le guide de décision
 
