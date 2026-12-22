@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blocs · PifCash</title>
+    <link rel="stylesheet" href="showcase.css" />
+    <style>
+      .state {
+        background: var(--bg);
+      }
+      .state > h3 {
+        margin-top: 0;
+      }
+      .phone {
+        max-width: 390px;
+      }
+      .side {
+        width: 220px;
+      }
+      .row-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sc">
+      <div class="sc-top">
+        <h1>PifCash · Blocs (direction A, Registre)</h1>
+        <nav>
+          <a href="design-system.html">Tokens</a
+          ><a href="blocks.html" aria-current="page">Blocs</a
+          ><a href="app.html">App</a
+          ><button class="btn" type="button" data-toggle>Thème sombre</button>
+        </nav>
+      </div>
+      <p>
+        Les blocs dont le lot initial a besoin, chacun dans ses états. Chacun
+        correspond à un composant shadcn/ui, indiqué entre parenthèses.
+      </p>
+
+      <h2>Boutons (Button)</h2>
+      <div class="row-btns">
+        <button class="btn btn-primary">Enregistrer le client</button>
+        <button class="btn">Marquer payée</button>
+        <button class="btn btn-danger">Annuler le paiement</button>
+        <button class="btn" disabled>Enregistrement…</button>
+      </div>
+
+      <h2>Filtres par statut (ToggleGroup)</h2>
+      <div class="filters" role="group" aria-label="Filtrer par statut">
+        <button class="chip" aria-pressed="true">Toutes (8)</button>
+        <button class="chip" aria-pressed="false">En retard (2)</button>
+        <button class="chip" aria-pressed="false">À payer (3)</button>
+        <button class="chip" aria-pressed="false">Payées (3)</button>
+      </div>
+
+      <h2>Liste de factures, mobile</h2>
+      <div class="sc-grid">
+        <div class="state">
+          <h3>Remplie</h3>
+          <div class="list">
+            <div class="row late">
+              <span class="main">La Table d'Odette</span
+              ><span class="amount">2 090,40 €</span
+              ><span class="sub">F-2026-0045</span
+              ><span class="status s-late">En retard, 12 j</span>
+            </div>
+            <div class="row">
+              <span class="main">Le Petit Zinc</span
+              ><span class="amount">864,00 €</span
+              ><span class="sub">F-2026-0046</span
+              ><span class="status s-due">Échéance aujourd'hui</span>
+            </div>
+            <div class="row">
+              <span class="main">Les Caves du Marais</span
+              ><span class="amount">1 530,00 €</span
+              ><span class="sub">F-2026-0043</span
+              ><span class="status s-paid">Payée le 03/12</span>
+            </div>
+          </div>
+        </div>
+        <div class="state">
+          <h3>Vide</h3>
+          <div class="empty">
+            <strong>Aucune facture pour l'instant</strong>
+            <p>Une facture s'émet depuis une commande livrée.</p>
+            <button class="btn btn-primary">Voir les commandes</button>
+          </div>
+        </div>
+        <div class="state">
+          <h3>Chargement</h3>
+          <div
+            class="list"
+            aria-busy="true"
+            aria-label="Chargement des factures"
+          >
+            <div class="row">
+              <span class="main"
+                ><span class="sk" style="width: 60%"></span></span
+              ><span class="amount"
+                ><span class="sk" style="width: 70px"></span></span
+              ><span class="sub"
+                ><span class="sk" style="width: 40%"></span></span
+              ><span class="status"
+                ><span class="sk" style="width: 60px"></span
+              ></span>
+            </div>
+            <div class="row">
+              <span class="main"
+                ><span class="sk" style="width: 50%"></span></span
+              ><span class="amount"
+                ><span class="sk" style="width: 60px"></span></span
+              ><span class="sub"
+                ><span class="sk" style="width: 35%"></span></span
+              ><span class="status"
+                ><span class="sk" style="width: 50px"></span
+              ></span>
+            </div>
+            <div class="row">
+              <span class="main"
+                ><span class="sk" style="width: 65%"></span></span
+              ><span class="amount"
+                ><span class="sk" style="width: 70px"></span></span
+              ><span class="sub"
+                ><span class="sk" style="width: 40%"></span></span
+              ><span class="status"
+                ><span class="sk" style="width: 60px"></span
+              ></span>
+            </div>
+          </div>
+        </div>
+        <div class="state">
+          <h3>Erreur</h3>
+          <div class="alert" role="alert">
+            <span
+              ><b>Les factures n'ont pas pu être chargées.</b> Vérifie ta
+              connexion, puis réessaie.</span
+            ><button class="btn">Réessayer</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>Tableau de factures, bureau (Table)</h2>
+      <div style="overflow-x: auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Numéro</th>
+              <th>Client</th>
+              <th class="num">Montant TTC</th>
+              <th>Émise le</th>
+              <th>Échéance</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="late">
+              <td>F-2026-0045</td>
+              <td><b>La Table d'Odette</b></td>
+              <td class="num"><b>2 090,40 €</b></td>
+              <td>10/11/2026</td>
+              <td>10/12/2026</td>
+              <td class="status s-late">En retard, 12 j</td>
+              <td class="num"><button class="btn">Marquer payée</button></td>
+            </tr>
+            <tr>
+              <td>F-2026-0047</td>
+              <td><b>Chez Marcel</b></td>
+              <td class="num"><b>612,60 €</b></td>
+              <td>15/12/2026</td>
+              <td>14/01/2027</td>
+              <td class="status s-due">À payer</td>
+              <td class="num"><button class="btn">Marquer payée</button></td>
+            </tr>
+            <tr>
+              <td>F-2026-0043</td>
+              <td><b>Les Caves du Marais</b></td>
+              <td class="num"><b>1 530,00 €</b></td>
+              <td>28/10/2026</td>
+              <td>27/11/2026</td>
+              <td class="status s-paid">Payée le 03/12</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Formulaire, ici un client (Form, Input, Select)</h2>
+      <div class="sc-grid">
+        <div class="state">
+          <h3>Vide</h3>
+          <form class="phone" onsubmit="return false;">
+            <div class="field">
+              <label for="f1">Raison sociale</label
+              ><input class="input" id="f1" />
+            </div>
+            <div class="field">
+              <label for="f2">E-mail de facturation</label
+              ><input class="input" id="f2" type="email" /><span class="hint"
+                >Les factures et les relances partent à cette adresse.</span
+              >
+            </div>
+            <div class="field">
+              <label for="f3">Fréquence de rappel de commande</label
+              ><select class="input" id="f3">
+                <option>Aucun</option><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Chaque mois</option>
+              </select>
+            </div>
+            <button class="btn btn-primary">Enregistrer le client</button>
+          </form>
+        </div>
+        <div class="state">
+          <h3>Erreur de saisie</h3>
+          <form class="phone" onsubmit="return false;">
+            <div class="field">
+              <label for="g1">Raison sociale</label
+              ><input class="input" id="g1" value="La Table d'Odette" />
+            </div>
+            <div class="field invalid">
+              <label for="g2">E-mail de facturation</label
+              ><input
+                class="input"
+                id="g2"
+                value="compta@latable"
+                aria-invalid="true"
+                aria-describedby="g2e"
+              /><span class="error" id="g2e"
+                >Cette adresse e-mail n'est pas valide.</span
+              >
+            </div>
+            <div class="field">
+              <label for="g3">Fréquence de rappel de commande</label
+              ><select class="input" id="g3">
+                <option>Aucun</option><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Chaque mois</option>
+              </select>
+            </div>
+            <button class="btn btn-primary">Enregistrer le client</button>
+          </form>
+        </div>
+        <div class="state">
+          <h3>Envoi en cours</h3>
+          <form class="phone" onsubmit="return false;">
+            <div class="field">
+              <label for="h1">Raison sociale</label
+              ><input
+                class="input"
+                id="h1"
+                value="La Table d'Odette"
+                disabled
+              />
+            </div>
+            <div class="field">
+              <label for="h2">E-mail de facturation</label
+              ><input
+                class="input"
+                id="h2"
+                value="compta@latabledodette.fr"
+                disabled
+              />
+            </div>
+            <div class="field">
+              <label for="h3">Fréquence de rappel de commande</label
+              ><select class="input" id="h3" disabled>
+                <option>Aucun</option><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Chaque mois</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" disabled>Enregistrement…</button>
+          </form>
+        </div>
+        <div class="state">
+          <h3>Enregistré</h3>
+          <div class="notice" role="status">
+            Client enregistré : La Table d'Odette.
+          </div>
+        </div>
+      </div>
+
+      <h2>Confirmation « Marquer payée » (Dialog)</h2>
+      <div class="sc-grid">
+        <div class="state">
+          <h3>Ouverte</h3>
+          <div class="dialog" role="dialog" aria-labelledby="d1">
+            <h3 id="d1">Marquer payée F-2026-0045 ?</h3>
+            <p>La Table d'Odette, 2 090,40 €. Les relances s'arrêtent.</p>
+            <div class="field">
+              <label for="d1d">Date du paiement</label
+              ><input class="input" id="d1d" type="date" value="2026-12-22" />
+            </div>
+            <div class="actions">
+              <button class="btn">Annuler</button
+              ><button class="btn btn-primary">Marquer payée</button>
+            </div>
+          </div>
+        </div>
+        <div class="state">
+          <h3>Date refusée</h3>
+          <div class="dialog" role="dialog" aria-labelledby="d2">
+            <h3 id="d2">Marquer payée F-2026-0045 ?</h3>
+            <p>La Table d'Odette, 2 090,40 €. Les relances s'arrêtent.</p>
+            <div class="field invalid">
+              <label for="d2d">Date du paiement</label
+              ><input
+                class="input"
+                id="d2d"
+                type="date"
+                value="2026-12-28"
+                aria-invalid="true"
+              /><span class="error"
+                >La date du paiement ne peut pas être dans le futur.</span
+              >
+            </div>
+            <div class="actions">
+              <button class="btn">Annuler</button
+              ><button class="btn btn-primary">Marquer payée</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Navigation</h2>
+      <div class="sc-grid">
+        <div class="state">
+          <h3>Mobile, barre du bas</h3>
+          <nav class="tabbar phone" aria-label="Navigation">
+            <a href="#"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M4 6h16M4 12h16M4 18h10" /></svg
+              >Commandes</a
+            >
+            <a href="#" aria-current="page"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M6 3h9l3 3v15H6z" />
+                <path d="M9 11h6M9 15h6" /></svg
+              >Factures</a
+            >
+            <a href="#"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg
+              >Clients</a
+            >
+            <a href="#"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M9 3h6v5c0 3-1 4-1 6v7h-4v-7c0-2-1-3-1-6z" /></svg
+              >Vins</a
+            >
+          </nav>
+        </div>
+        <div class="state">
+          <h3>Bureau, menu de gauche</h3>
+          <nav class="side" aria-label="Navigation">
+            <div class="brand">PifCash</div>
+            <a href="#">Commandes</a><a href="#" aria-current="page">Factures</a
+            ><a href="#">Clients</a><a href="#">Vins</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <script>
+      const r = document.documentElement,
+        b = document.querySelector("[data-toggle]");
+      const set = (t) => {
+        r.dataset.theme = t;
+        b.textContent = t === "dark" ? "Thème clair" : "Thème sombre";
+      };
+      set(
+        new URLSearchParams(location.search).get("theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"),
+      );
+      b.onclick = () => set(r.dataset.theme === "dark" ? "light" : "dark");
+      document
+        .querySelectorAll(".chip")
+        .forEach(
+          (x) =>
+            (x.onclick = () =>
+              document
+                .querySelectorAll(".chip")
+                .forEach((y) => y.setAttribute("aria-pressed", y === x))),
+        );
+    </script>
+  </body>
+</html>
