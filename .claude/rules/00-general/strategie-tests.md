@@ -71,6 +71,8 @@ Contrôle ponctuel : la règle est neutralisée à la main, seul son fichier de 
 | 2026-12-22 | Prix ≤ 0 refusé à la création d'un vin | bloc `if` de `src/features/catalog/service.ts:19-21` commenté | `src/features/catalog/service.test.ts` | 1 sur 1 | oui, sortie 0 |
 | 2026-12-22 | Un vin d'un autre domaine est introuvable | filtre `organizationId` retiré dans `findWine`, `src/features/catalog/repository.ts:27` | `src/features/catalog/repository.test.ts` | 1 sur 2 | oui, sortie 0 |
 
+Couche action : pas de neutralisation, écart assumé. Le sandbox n'a ni session ni refus de droits (`src/features/catalog/actions.ts` fixe le domaine du seed), donc « un refus du service devient un 403 » n'a rien à protéger. Le contrôle sera fait sur `src/features/customers/actions.test.ts`, quand s01 posera la session.
+
 ## Points ouverts
 
 - Arrondi de la TVA, par ligne ou sur le total : à fixer par la research de s06.
