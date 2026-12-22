@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Direction C · Le statut en couleur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f3f5;
+        --surface: #ffffff;
+        --line: #e2dfe4;
+        --text: #1e1a20;
+        --muted: #645d68;
+        --brand: #5b1f36;
+        --on-brand: #fbf6f8;
+        --late: #b3261e;
+        --late-bg: #fde7e4;
+        --due: #8a5a00;
+        --due-bg: #fff1d6;
+        --paid: #23603f;
+        --paid-bg: #e1f3e8;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #161317;
+          --surface: #201c22;
+          --line: #332d36;
+          --text: #efeaf0;
+          --muted: #a99fad;
+          --brand: #3b1424;
+          --on-brand: #f6e8ee;
+          --late: #ffb4aa;
+          --late-bg: #4a1d19;
+          --due: #f3c66b;
+          --due-bg: #3d2e0d;
+          --paid: #8fd6ab;
+          --paid-bg: #173323;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #161317;
+        --surface: #201c22;
+        --line: #332d36;
+        --text: #efeaf0;
+        --muted: #a99fad;
+        --brand: #3b1424;
+        --on-brand: #f6e8ee;
+        --late: #ffb4aa;
+        --late-bg: #4a1d19;
+        --due: #f3c66b;
+        --due-bg: #3d2e0d;
+        --paid: #8fd6ab;
+        --paid-bg: #173323;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font:
+          400 15px/1.45 "Onest",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--late);
+        outline-offset: 2px;
+      }
+
+      .band {
+        background: var(--brand);
+        color: var(--on-brand);
+        padding: 14px 16px 18px;
+      }
+      .band .row1 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .band .name {
+        font-weight: 600;
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .theme {
+        border: 1px solid color-mix(in srgb, var(--on-brand) 35%, transparent);
+        background: transparent;
+        color: var(--on-brand);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .band h1 {
+        font-size: 26px;
+        margin: 14px 0 12px;
+        font-weight: 700;
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: color-mix(in srgb, var(--on-brand) 12%, transparent);
+        border-radius: var(--radius);
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        color: var(--on-brand);
+        padding: 7px 4px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--on-brand);
+        color: var(--brand);
+        font-weight: 600;
+      }
+
+      .wrap {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px 16px 96px;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .tile {
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .tile .k {
+        font-size: 13px;
+      }
+      .tile .v {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .tile.l {
+        background: var(--late-bg);
+        color: var(--late);
+      }
+      .tile.d {
+        background: var(--due-bg);
+        color: var(--due);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .it {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        padding: 12px 14px;
+        align-items: center;
+      }
+      .it + .it {
+        border-top: 1px solid var(--line);
+      }
+      .it .c {
+        font-weight: 600;
+      }
+      .it .a {
+        font-weight: 700;
+        text-align: right;
+      }
+      .it .m {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .pill {
+        justify-self: end;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .p-late {
+        background: var(--late-bg);
+        color: var(--late);
+      }
+      .p-due {
+        background: var(--due-bg);
+        color: var(--due);
+      }
+      .p-paid {
+        background: var(--paid-bg);
+        color: var(--paid);
+      }
+      .it .x {
+        grid-column: 1 / -1;
+      }
+      .pay {
+        border: 0;
+        background: var(--brand);
+        color: var(--on-brand);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      :root[data-theme="dark"] .pay {
+        background: var(--on-brand);
+        color: var(--brand);
+      }
+
+      .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+      }
+      .tabbar a {
+        text-align: center;
+        padding: 12px 0 16px;
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .tabbar a[aria-current] {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      @media (min-width: 900px) {
+        .band {
+          padding: 20px 32px 24px;
+        }
+        .band .inner,
+        .wrap {
+          max-width: 1000px;
+          margin: 0 auto;
+        }
+        .seg {
+          max-width: 480px;
+        }
+        .tiles {
+          grid-template-columns: repeat(2, 220px);
+        }
+        .it {
+          grid-template-columns: 100px minmax(190px, 1.6fr) 110px minmax(160px, 1fr) 96px 140px;
+        }
+        .it .x {
+          grid-column: auto;
+          text-align: right;
+        }
+        .it .m {
+          font-size: 14px;
+        }
+        .tabbar {
+          position: static;
+          display: flex;
+          justify-content: center;
+          gap: 24px;
+          border: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        body {
+          display: flex;
+          flex-direction: column;
+        }
+        .tabbar {
+          order: -1;
+        }
+      }
+    
+@media (max-width: 899px) {
+  .it { grid-template-areas: "c a" "d p" "x x"; }
+  .it > :nth-child(1) { display: none; }
+  .it > :nth-child(2) { grid-area: c; }
+  .it > :nth-child(3) { grid-area: a; }
+  .it > :nth-child(4) { grid-area: d; }
+  .it > :nth-child(5) { grid-area: p; }
+  .it > :nth-child(6) { grid-area: x; }
+  .it > :nth-child(6):empty { display: none; }
+}
+</style>
+  </head>
+  <body>
+    <nav class="tabbar" aria-label="Navigation">
+      <a href="#">Commandes</a>
+      <a href="#" aria-current="page">Factures</a>
+      <a href="#">Clients</a>
+      <a href="#">Vins</a>
+    </nav>
+    <header class="band">
+      <div class="inner">
+        <div class="row1">
+          <span class="name">Domaine des Trois Ruisseaux</span
+          ><button class="theme" type="button" data-toggle>Thème sombre</button>
+        </div>
+        <h1>Factures</h1>
+        <div class="seg" role="group" aria-label="Filtrer par statut">
+          <button aria-pressed="true">Toutes</button>
+          <button aria-pressed="false">En retard</button>
+          <button aria-pressed="false">À payer</button>
+          <button aria-pressed="false">Payées</button>
+        </div>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="tiles">
+        <div class="tile l">
+          <div class="k">En retard, 2 factures</div>
+          <div class="v">2 468,40 €</div>
+        </div>
+        <div class="tile d">
+          <div class="k">À payer, 3 factures</div>
+          <div class="v">2 724,60 €</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="it">
+          <span class="m">F-2026-0045</span
+          ><span class="c">La Table d'Odette</span
+          ><span class="a">2 090,40 €</span><span class="m">Échue le 10/12</span
+          ><span class="pill p-late">En retard</span
+          ><span class="x"><button class="pay">Marquer payée</button></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0044</span
+          ><span class="c">Bistrot Paulette</span><span class="a">378,00 €</span
+          ><span class="m">Échue le 05/12</span
+          ><span class="pill p-late">En retard</span
+          ><span class="x"><button class="pay">Marquer payée</button></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0046</span><span class="c">Le Petit Zinc</span
+          ><span class="a">864,00 €</span
+          ><span class="m">Échéance aujourd'hui</span
+          ><span class="pill p-due">À payer</span
+          ><span class="x"><button class="pay">Marquer payée</button></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0047</span><span class="c">Chez Marcel</span
+          ><span class="a">612,60 €</span
+          ><span class="m">Échéance le 14/01</span
+          ><span class="pill p-due">À payer</span
+          ><span class="x"><button class="pay">Marquer payée</button></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0048</span
+          ><span class="c">Le Comptoir de Lise</span
+          ><span class="a">1 248,00 €</span
+          ><span class="m">Échéance le 17/01</span
+          ><span class="pill p-due">À payer</span
+          ><span class="x"><button class="pay">Marquer payée</button></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0043</span
+          ><span class="c">Les Caves du Marais</span
+          ><span class="a">1 530,00 €</span><span class="m">Payée le 03/12</span
+          ><span class="pill p-paid">Payée</span><span class="x"></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0042</span><span class="c">Chez Marcel</span
+          ><span class="a">702,00 €</span><span class="m">Payée le 18/11</span
+          ><span class="pill p-paid">Payée</span><span class="x"></span>
+        </div>
+        <div class="it">
+          <span class="m">F-2026-0041</span
+          ><span class="c">Le Comptoir de Lise</span
+          ><span class="a">945,00 €</span><span class="m">Payée le 30/10</span
+          ><span class="pill p-paid">Payée</span><span class="x"></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      const b = document.querySelector("[data-toggle]");
+      const set = (t) => {
+        document.documentElement.dataset.theme = t;
+        b.textContent = t === "dark" ? "Thème clair" : "Thème sombre";
+      };
+      set(
+        new URLSearchParams(location.search).get("theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      );
+      b.onclick = () =>
+        set(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        );
+      document
+        .querySelectorAll(".seg button")
+        .forEach(
+          (x) =>
+            (x.onclick = () =>
+              document
+                .querySelectorAll(".seg button")
+                .forEach((y) => y.setAttribute("aria-pressed", y === x))),
+        );
+    </script>
+  </body>
+</html>
