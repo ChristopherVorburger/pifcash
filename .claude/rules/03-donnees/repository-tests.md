@@ -16,11 +16,12 @@ Règles à protéger : `.claude/rules/00-general/strategie-tests.md`.
 - Un test d'intégration se justifie par le SQL, jamais par commodité.
 
 ## Comment
-- Intégration sur le PostgreSQL local partagé avec le dev (`pnpm db:up`, port 5433), via `db` de `@/shared/db/client`. `pool.end()` dans `afterAll`.
+- Intégration sur une base `<base>_test` dédiée, dans le conteneur PostgreSQL local (`pnpm db:up`, port 5433), jamais la base de dev : `DATABASE_URL` vient de `.env.test.local` (chargé quand `NODE_ENV=test`). Le `globalSetup` du projet Vitest `integration` refuse un hôte non local ou une base qui ne finit pas par `_test`. Accès via `db` de `@/shared/db/client`, `pool.end()` dans `afterAll`.
+- Un fichier `repository.test.ts` (ou sous `src/shared/db/`) tombe dans le projet `integration` ; tout autre `*.test.ts` dans `unit` (`vitest.config.mts`).
 - Le test appelle le repository directement.
 - Chaque test crée ses propres données (un domaine aux ids uniques, ex. `crypto.randomUUID()`). Il ne compte sur aucune donnée existante ni aucun seed.
 
 ## Ce qu'on n'y teste pas
 - Une règle métier ou un contrôle de droits : `02-services/service-tests.md`.
 
-Anchor: src/shared/db/client.test.ts
+Anchor: src/features/catalog/repository.test.ts

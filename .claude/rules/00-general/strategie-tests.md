@@ -55,9 +55,11 @@ Et quand :
 
 ## Données de test
 
-- Base de test : PostgreSQL 18 local, lancé par `pnpm db:up` (port 5433), jamais une base distante.
-- Réinitialisation : — (aucune commande de reset ni de seed ; `Sandbox reset` vaut `—`).
-- Comptes de test : — (pas de seed).
+- Base de test : `<base>_test`, dédiée, dans le PostgreSQL 18 local lancé par `pnpm db:up` (port 5433) ; jamais la base de dev, jamais une base distante. `DATABASE_URL` de test dans `.env.test.local` (non versionné).
+- Niveaux : `pnpm test:unit` (sans base), `pnpm test:integration` (vraie base, refuse un hôte non local ou une base sans suffixe `_test`). `pnpm test` lance les deux.
+- Réinitialisation : `pnpm db:test:reset` — affiche l'hôte et la base, applique les migrations (`pnpm db:migrate`), vide les tables de `public`, puis lance le seed.
+- Seed : déterministe, deux domaines fictifs (`seed-org-a`, `seed-org-b`), trois vins chacun (`scripts/test-db-seed.mts`). Les tests ne le lisent pas : chacun crée ses données.
+- Comptes de test : — (pas encore d'authentification).
 
 ## Points ouverts
 

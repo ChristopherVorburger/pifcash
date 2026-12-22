@@ -13,4 +13,4 @@ paths:
 - Lancer seulement les fichiers touchés : `pnpm vitest run {files}` (`Test focused`).
 - Quoi tester et à quel niveau : `.claude/rules/00-general/strategie-tests.md`. Comment tester chaque couche : `02-services/policy-tests.md`, `02-services/service-tests.md`, `02-services/validation-tests.md`, `02-services/adapters-tests.md`, `03-donnees/repository-tests.md`, `01-presentation/presentation-tests.md`, `00-general/e2e-tests.md`.
 
-Anchor: src/shared/db/client.test.ts
+Anchor: src/features/catalog/repository.test.ts

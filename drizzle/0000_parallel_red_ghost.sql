@@ -1,0 +1,8 @@
+CREATE TABLE "wines" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"organization_id" text NOT NULL,
+	"name" text NOT NULL,
+	"price_cents" integer NOT NULL,
+	"stock" integer NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
