@@ -69,6 +69,7 @@ Contrôle ponctuel : la règle est neutralisée à la main, seul son fichier de 
 | Date | Règle neutralisée | Neutralisation | Fichier lancé | Rouges | Restauré |
 |---|---|---|---|---|---|
 | 2026-12-22 | Prix ≤ 0 refusé à la création d'un vin | bloc `if` de `src/features/catalog/service.ts:19-21` commenté | `src/features/catalog/service.test.ts` | 1 sur 1 | oui, sortie 0 |
+| 2026-12-22 | Un vin d'un autre domaine est introuvable | filtre `organizationId` retiré dans `findWine`, `src/features/catalog/repository.ts:27` | `src/features/catalog/repository.test.ts` | 1 sur 2 | oui, sortie 0 |
 
 ## Points ouverts
 
