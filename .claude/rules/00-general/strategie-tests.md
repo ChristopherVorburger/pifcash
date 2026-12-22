@@ -62,6 +62,14 @@ Et quand :
 - Seed : déterministe, deux domaines fictifs (`seed-org-a`, `seed-org-b`), trois vins chacun (`scripts/test-db-seed.mts`). Les tests ne le lisent pas : chacun crée ses données.
 - Comptes de test : — (pas encore d'authentification).
 
+## Contrôles par neutralisation
+
+Contrôle ponctuel : la règle est neutralisée à la main, seul son fichier de test est lancé, les rouges sont comptés, puis le code est restauré (`git diff --exit-code` sur le fichier, sortie 0).
+
+| Date | Règle neutralisée | Neutralisation | Fichier lancé | Rouges | Restauré |
+|---|---|---|---|---|---|
+| 2026-12-22 | Prix ≤ 0 refusé à la création d'un vin | bloc `if` de `src/features/catalog/service.ts:19-21` commenté | `src/features/catalog/service.test.ts` | 1 sur 1 | oui, sortie 0 |
+
 ## Points ouverts
 
 - Arrondi de la TVA, par ligne ou sur le total : à fixer par la research de s06.
