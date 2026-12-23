@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "cn";
@@ -6,7 +5,7 @@ import { cn } from "cn";
 export type AppNavItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: ReactNode;
 };
 
 type AppNavProps = {
@@ -35,7 +34,7 @@ export function AppNav({
           className,
         )}
       >
-        {items.map(({ href, label: text, icon: Icon }) => {
+        {items.map(({ href, label: text, icon }) => {
           const current = href === currentHref;
           return (
             <Link
@@ -47,7 +46,12 @@ export function AppNav({
                 current && "font-bold text-primary",
               )}
             >
-              <Icon className="mx-auto mb-0.5 block size-5" strokeWidth={1.8} />
+              <span
+                aria-hidden
+                className="mb-0.5 flex justify-center [&_svg]:size-5"
+              >
+                {icon}
+              </span>
               {text}
             </Link>
           );
@@ -56,10 +60,7 @@ export function AppNav({
     );
   }
   return (
-    <nav
-      aria-label={label}
-      className={cn("border-r bg-card px-3 py-5", className)}
-    >
+    <nav aria-label={label} className={cn("px-3 py-5", className)}>
       {brand && (
         <div className="px-2.5 pb-4 font-bold text-primary">{brand}</div>
       )}
@@ -71,7 +72,7 @@ export function AppNav({
             href={href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "block rounded-lg px-2.5 py-[7px] text-muted-foreground",
+              "block rounded-lg px-2.5 py-1.75 text-muted-foreground",
               current &&
                 "bg-background font-semibold text-primary shadow-[inset_3px_0_0_var(--primary)]",
             )}

@@ -6,6 +6,9 @@
 
 @theme {
   --breakpoint-desk: 56.25rem;
+  --container-page: 980px;
+  --container-form: 420px;
+  --spacing-sidebar: 220px;
   --text-xs: 12px;
   --text-xs--line-height: 1.4;
   --text-sm: 13px;
