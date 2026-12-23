@@ -17,8 +17,15 @@ const dbFromApp = {
     "Une page n'accède pas à la base : elle appelle la couche service de sa feature.",
 };
 const sharedFromApp = {
-  group: ["@/shared/*", "!@/shared/auth", "!@/shared/auth/*"],
-  message: "Une route importe seulement @/features/<nom> et @/shared/auth.",
+  group: [
+    "@/shared/*",
+    "!@/shared/auth",
+    "!@/shared/auth/*",
+    "!@/shared/ui",
+    "!@/shared/ui/*",
+  ],
+  message:
+    "Une route importe seulement @/features/<nom>, @/shared/auth et @/shared/ui.",
 };
 const aliasInMigrate = {
   group: ["@/*"],
