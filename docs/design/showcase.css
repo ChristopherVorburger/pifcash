@@ -7,6 +7,7 @@
   --bg: #f6f7f8;
   --surface: #ffffff;
   --line: #e3e6ea;
+  --line-input: #878f9b;
   --text: #1a1f26;
   --muted: #5d6673;
   --accent: #5b1f36;
@@ -43,6 +44,7 @@
   --bg: #12161b;
   --surface: #1a2027;
   --line: #2a323c;
+  --line-input: #646f7c;
   --text: #e8ecf0;
   --muted: #9aa5b2;
   --accent: #e0a3bb;
@@ -260,7 +262,7 @@ a.row.late:hover {
   color: var(--muted);
 }
 .input {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-input);
   background: var(--surface);
   border-radius: var(--radius);
   padding: var(--space-2) 10px;

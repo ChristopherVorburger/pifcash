@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --breakpoint-desk: 56.25rem;
+  --container-page: 980px;
+  --container-form: 420px;
+  --spacing-sidebar: 220px;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.4;
+  --text-md: 15px;
+  --text-md--line-height: 1.4;
+  --text-lg: 20px;
+  --text-lg--line-height: 1.4;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-skeleton: var(--skeleton);
+  --color-overlay: var(--overlay);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --radius: 6px;
+
+  --background: #f6f7f8;
+  --foreground: #1a1f26;
+  --card: #ffffff;
+  --card-foreground: #1a1f26;
+  --popover: #ffffff;
+  --popover-foreground: #1a1f26;
+  --primary: #5b1f36;
+  --primary-foreground: #fbf6f8;
+  --secondary: #ffffff;
+  --secondary-foreground: #1a1f26;
+  --muted: #eceef1;
+  --muted-foreground: #5d6673;
+  --accent: #f6f7f8;
+  --accent-foreground: #1a1f26;
+  --destructive: #b4232d;
+  --destructive-subtle: #fbeaeb;
+  --warning: #7a5a00;
+  --success: #2f6b46;
+  --skeleton: #eceef1;
+  --overlay: rgb(0 0 0 / 0.4);
+  --border: #e3e6ea;
+  --input: #878f9b;
+  --ring: #5b1f36;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #5d6673;
+  --sidebar-primary: #5b1f36;
+  --sidebar-primary-foreground: #fbf6f8;
+  --sidebar-accent: #f6f7f8;
+  --sidebar-accent-foreground: #5b1f36;
+  --sidebar-border: #e3e6ea;
+  --sidebar-ring: #5b1f36;
+}
+
+.dark {
+  --background: #12161b;
+  --foreground: #e8ecf0;
+  --card: #1a2027;
+  --card-foreground: #e8ecf0;
+  --popover: #1a2027;
+  --popover-foreground: #e8ecf0;
+  --primary: #e0a3bb;
+  --primary-foreground: #2a0f1a;
+  --secondary: #1a2027;
+  --secondary-foreground: #e8ecf0;
+  --muted: #252c35;
+  --muted-foreground: #9aa5b2;
+  --accent: #12161b;
+  --accent-foreground: #e8ecf0;
+  --destructive: #ff8a8f;
+  --destructive-subtle: #3a1c20;
+  --warning: #e2c169;
+  --success: #7fc79a;
+  --skeleton: #252c35;
+  --border: #2a323c;
+  --input: #646f7c;
+  --ring: #e0a3bb;
+
+  --sidebar: #1a2027;
+  --sidebar-foreground: #9aa5b2;
+  --sidebar-primary: #e0a3bb;
+  --sidebar-primary-foreground: #2a0f1a;
+  --sidebar-accent: #12161b;
+  --sidebar-accent-foreground: #e0a3bb;
+  --sidebar-border: #2a323c;
+  --sidebar-ring: #e0a3bb;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-md text-foreground;
+    font-variant-numeric: tabular-nums;
+  }
+}
