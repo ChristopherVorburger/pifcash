@@ -7,6 +7,7 @@ Le code est en anglais, les textes affichés en français (ADR 022). Un terme m�
 | domaine | `organization` | plugin organization de Better Auth (ADR 009) |
 | client | `customer` | |
 | commande | `order` | |
+| vin | `wine` | |
 | facture | `invoice` | |
 | avoir | `creditNote` | |
 | relance (d'impayé) | `reminder` | |

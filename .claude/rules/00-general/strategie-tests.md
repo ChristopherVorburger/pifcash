@@ -62,7 +62,7 @@ Et quand :
 ## Points ouverts
 
 - Arrondi de la TVA, par ligne ou sur le total : à fixer par la research de s06.
-- « vin » et « commission » absents de `docs/glossary.md` : à ajouter avant de coder s02 et s18 (ADR 022).
+- « commission » absent de `docs/glossary.md` : à ajouter avant de coder s18 (ADR 022).
 - `E2E smoke` : à renseigner dans `AGENTS.local.md` quand `e2e/issue-invoice.spec.ts` existera.
 
 ## Test humain

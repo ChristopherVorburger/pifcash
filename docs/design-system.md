@@ -45,6 +45,7 @@ Noms shadcn, valeurs reprises telles quelles de `docs/design/showcase.css`.
   tabulaires sur tout le `body`.
 - Espacement / rayon : l'échelle Tailwind par 4 px (`1` = 4 px … `8` = 32 px), celle de la
   vitrine ; rayon `--radius` 6 px (`rounded-lg`). Point de rupture `desk` à 900 px.
+- Largeurs : `sidebar` 220 px, `max-w-page` 980 px, `max-w-form` 420 px.
 
 Défini dans : `src/app/globals.css` (`:root`, `.dark`, `@theme`, `@theme inline`).
 
@@ -58,6 +59,7 @@ Défini dans : `src/app/globals.css` (`:root`, `.dark`, `@theme`, `@theme inline
 | `Input`, `Select`, `Label`, `Field` | shadcn | champs de formulaire ; `FieldError`, `FieldDescription` |
 | `Dialog` | shadcn | confirmation ; sans flou, fond `overlay` |
 | `Skeleton` | shadcn | chargement |
+| `DropdownMenu` | shadcn | base de `UserMenu` ; bordure à la place de l'ombre |
 | `Badge` | shadcn | variantes `late`, `due`, `paid` : statut en texte coloré |
 | `Alert` | shadcn | `destructive` = erreur, `success` = confirmation enregistrée |
 | `Separator` | shadcn (dépendance) | — |
@@ -73,19 +75,49 @@ Blocs (`src/shared/ui/blocks/`), neutres : ils reçoivent leurs données et leur
 | `FormShell`, `FormField` | `status` `idle` / `submitting` / `saved` ; erreur de saisie par champ |
 | `ConfirmDialog` | ouverte, ou avec une erreur de champ ; reçoit une action serveur |
 | `AppNav` | `bottom` (barre du bas, mobile) / `side` (menu de gauche, bureau) |
+| `UserMenu` | `icon` (barre du haut, mobile) / `full` (bas du menu, bureau) ; déconnexion inactive sans `onSignOut` |
 | `EmptyState`, `ErrorState` | vide et erreur, communs aux listes et tableaux |
 
 ## Layout and page templates
-- Layout : `src/shared/ui/layout/app-shell.tsx` — `AppShell` : menu de gauche de 220 px fixe
-  au-delà de 900 px, barre du bas en dessous ; zone principale de 980 px au plus.
-  `PageHeader` (titre, contexte = domaine actif, actions, retour) fait la barre du haut.
-- Gabarits (`src/shared/ui/layout/page-templates.tsx`) : liste → `ListPage` (en-tête, barre
-  d'outils, liste) · détail → `DetailPage` (en-tête avec retour, `FactList`, `ActionsBar`,
-  `PageSection`) · formulaire → `FormPage` (en-tête, formulaire de 420 px au plus).
+Validés par le porteur du projet (DS-04). Sources : `src/shared/ui/layout/app-shell.tsx`
+(layout), `src/shared/ui/layout/page-templates.tsx` (gabarits).
 
-Le layout se branche dans `src/app/(app)/layout.tsx` avec la première story qui crée un écran
-connecté. L'écran d'une story part d'un de ces gabarits ; un écran qui n'entre dans aucun est un
-manque du design system, à signaler.
+### Layout général
+- `src/app/(app)/layout.tsx` entoure tout écran connecté avec `AppShell`. Il ne bouge pas d'une
+  page à l'autre.
+- `src/app/(public)/layout.tsx` entoure les pages sans session (connexion, inscription, mot de
+  passe, vérification) : ni menu ni menu utilisateur, une colonne centrée (`max-w-form`).
+
+| Zone | Bureau (`desk`, 900 px et plus) | Téléphone |
+|---|---|---|
+| Marque | en haut du menu de gauche | barre du haut, à gauche |
+| Navigation : Commandes, Factures, Clients, Vins | menu de gauche (`w-sidebar`) | barre du bas, pas de drawer |
+| Menu utilisateur : infos du domaine, thème, déconnexion | en bas du menu de gauche | barre du haut, à droite |
+| Zone principale | `max-w-page` | pleine largeur |
+
+Le dépanneur garde ce layout ; ses entrées de menu se filtrent par rôle avec s22.
+
+### Gabarits
+Chaque zone a une place fixe, dans l'ordre de lecture ; une page remplit des props, elle ne place
+rien elle-même.
+
+| Zone | Liste → `ListPage` | Détail → `DetailPage` | Formulaire → `FormPage` |
+|---|---|---|---|
+| Retour | aucun | au-dessus du titre, obligatoire | au-dessus du titre, facultatif |
+| Titre, contexte (domaine actif) | en haut à gauche | en haut à gauche | en haut à gauche |
+| Action principale | en haut à droite | sous le résumé | en bas du formulaire |
+| Filtres | sous l'en-tête, facultatifs | aucun | aucun |
+| Contenu | `ResourceList` (téléphone), `ResourceTable` (bureau) | résumé (`facts`), actions, `PageSection` | `FormShell`, `max-w-form` |
+| État vide, chargement, erreur | à la place du contenu | aucun | états de `FormShell` |
+
+- Le lien de retour tient lieu de fil d'Ariane.
+- Pas de recherche ni de pagination : aucune story du lot initial ne les demande. Le jour où
+  une story en a besoin, leur place s'ajoute au gabarit, jamais dans une page.
+- Un écart entre deux pages se corrige dans le gabarit, jamais dans la page. Un écran qui n'entre
+  dans aucun gabarit est un manque du design system, à signaler.
+- Les pages de `src/app/(app)/` affichent des données d'exemple ; chaque story remplace la sienne.
+- `docs/design/app.html` précède ces choix (action sous le titre, bouton de thème dans
+  l'en-tête) : ce fichier fait foi.
 
 ## Contrastes
 Mesurés une fois, sur le rendu réel (`pnpm dev`, feuille `globals.css`), le 2026-12-22, en clair / sombre.
