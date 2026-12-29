@@ -12,7 +12,9 @@ Règles à protéger : `.claude/rules/00-general/strategie-tests.md`.
 
 ## Comment
 - L'E2E ne mocke rien : les e-mails passent par l'implémentation locale (Mailpit).
-- Il tourne une fois, à la livraison : `pnpm e2e`, qui démarre lui-même `pnpm dev`. Son navigateur s'installe une fois par `pnpm exec playwright install chromium`.
+- Il tourne une fois, à la livraison : `pnpm db:test:reset`, puis `pnpm e2e`, qui démarre son propre `pnpm dev` sur la base de `.env.test.local` et refuse une base non locale ou sans suffixe `_test`.
+- Port : `PORT`, 3100 par défaut. Jamais un serveur déjà ouvert : arrêter d'abord le `pnpm dev` du même dossier, Next n'en accepte qu'un par projet.
+- Son navigateur s'installe une fois par `pnpm exec playwright install chromium`.
 
 ## Ce qu'on n'y teste pas
 - Une mesure de pixel, de style ou de taille.

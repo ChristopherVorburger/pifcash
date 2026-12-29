@@ -320,7 +320,7 @@ Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
 Sandbox schema:    drizzle/, src/**/schema.ts
-Sandbox reset:     —
+Sandbox reset:     pnpm db:test:reset
 Intent source:     repo
 Intent read:       —
 Intent write:      —
@@ -454,7 +454,7 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 - Le schéma Drizzle d'une feature s'écrit dans un fichier `schema.ts` de cette feature (`drizzle.config.ts` lit `./src/**/schema.ts`).
 - Migrations : `pnpm db:generate` puis `pnpm db:migrate` ; une migration à la main part de `pnpm drizzle-kit generate --custom --name=<slug>`. Jamais `drizzle-kit push`, jamais `auth migrate`, jamais de modification d'une migration appliquée ni du journal `drizzle/meta/` (ADR 007).
 - Services locaux : `pnpm db:up` lance PostgreSQL (port 5433) et Mailpit (`docker-compose.yml`). Les variables d'environnement sont documentées dans `.env.example` ; `.env` n'est jamais versionné.
-- Tests unitaires et d'accès aux données : Vitest, fichier `<nom>.test.ts` à côté du code testé, sous `src/`. Tests E2E : Playwright, dans `e2e/<parcours>.spec.ts`. Navigateur requis une fois : `pnpm exec playwright install chromium`.
+- Tests unitaires et d'accès aux données : Vitest, fichier `<nom>.test.ts` à côté du code testé, sous `src/` ; `pnpm test:unit` tourne sans base, `pnpm test:integration` sur la base `_test` de `.env.test.local`, `pnpm test` lance les deux. `pnpm db:test:reset` crée et vide cette base. Tests E2E : Playwright, dans `e2e/<parcours>.spec.ts`, sur la même base. Navigateur requis une fois : `pnpm exec playwright install chromium`.
 - Erreurs : une fonction lève une `Error` avec un message explicite ; jamais d'échec silencieux.
 - Commits en Conventional Commits, en français : `feat(<id>): …`, `test(<id>): acceptance tests`, `chore: …`, `docs: …`.
 

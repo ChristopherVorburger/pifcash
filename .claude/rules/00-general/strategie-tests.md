@@ -11,11 +11,11 @@ Une story est finie quand :
 | Lint | `pnpm lint` | à chaque commit (hook pre-commit) |
 | Secrets | `gitleaks git --pre-commit --redact --staged` | à chaque commit (hook pre-commit) |
 | Build de production | `pnpm build` | à chaque push (hook pre-push) |
-| E2E de la story | `pnpm e2e` | à la livraison (`/ztp-ship`) |
+| E2E de la story | `pnpm db:test:reset` puis `pnpm e2e` | à la livraison (`/ztp-ship`) |
 
 Et quand :
 - la revue `/ztp-review` ne laisse aucun défaut critique ouvert (`Ship allowed: yes`) ;
-- l'écran a été regardé (contrôle visuel via Playwright chromium), avec ses captures ;
+- l'écran a été regardé (contrôle visuel via Playwright chromium) : une capture pour chacune des quatre combinaisons téléphone / bureau × clair / sombre (`01-presentation/implementation-ui.md`), rangées dans `.ztp/evidence/<id>/<écran>/` avec la liste des défauts et leur sort ;
 - le test humain est passé (voir « Test humain »).
 
 ## Règles à protéger
@@ -42,6 +42,7 @@ Et quand :
 | Suppression d'un compte : les factures restent, l'e-mail de l'agent reste figé dessus | Factures à conserver 10 ans effacées en cascade | Intégration, repository | à fixer par s24 | à écrire |
 | Fermeture d'un domaine : tout est supprimé sauf les factures | Factures à conserver 10 ans effacées | Intégration, repository | à fixer par s25 | à écrire |
 | Export CSV : les cellules qui commencent par `=`, `+`, `-` ou `@` sont échappées | Formule exécutée chez le comptable | Unitaire, helper d'export | feature `invoices`, à fixer par s10 | à écrire |
+| Les tests, le reset et l'E2E refusent une base non locale ou dont le nom ne finit pas par `_test` | Base de dev ou distante vidée par le reset | Unitaire, garde-fou | `src/shared/lib/test-db-target.test.ts` | écrit |
 | Smoke : sans session → redirection vers la connexion ; se connecter, créer une commande, émettre la facture, la voir dans la liste | Le vigneron ne peut plus facturer | E2E, 1 scénario, déclaré dans `E2E smoke` | `e2e/issue-invoice.spec.ts` | à écrire |
 | Statuts de facture lisibles (à payer, en retard, payée), écran utilisable sur téléphone | Erreur de lecture, outil inutilisable chez le client | Contrôle visuel | — | — |
 
@@ -55,9 +56,12 @@ Et quand :
 
 ## Données de test
 
-- Base de test : PostgreSQL 18 local, lancé par `pnpm db:up` (port 5433), jamais une base distante.
-- Réinitialisation : — (aucune commande de reset ni de seed ; `Sandbox reset` vaut `—`).
-- Comptes de test : — (pas de seed).
+- Base de test : `<base>_test`, dédiée, dans le PostgreSQL 18 local lancé par `pnpm db:up` (port 5433) ; jamais la base de dev, jamais une base distante. Sa `DATABASE_URL` est dans `.env.test.local` (non versionné, modèle dans `.env.example`).
+- Garde-fou : `assertTestDatabase` (`src/shared/lib/test-db-target.ts`), appelé avant toute connexion par les tests d'intégration, le reset et l'E2E.
+- Niveaux : `pnpm test:unit` (sans base), `pnpm test:integration` (vraie base). `pnpm test` lance les deux.
+- Réinitialisation : `pnpm db:test:reset` affiche l'hôte et la base, crée la base si elle manque, applique les migrations s'il y en a, puis vide les tables de `public`.
+- Seed : — (aucune table à remplir ; s01 l'écrira avec la première).
+- Comptes de test : — (pas encore d'authentification).
 
 ## Points ouverts
 
@@ -67,9 +71,15 @@ Et quand :
 
 ## Test humain
 
-Avant de livrer, le membre vérifie lui-même :
-- les textes affichés sont justes ;
-- le parcours est cohérent.
+Avant chaque livraison d'une story qui touche un écran (`/ztp-ship`), le membre fait lui-même le parcours de la story :
+- Où : `pnpm dev` lancé dans le worktree de la story, d'abord en format téléphone (son téléphone ou le mode appareil des DevTools), puis sur bureau.
+- Ce qu'il vérifie :
+  - il comprend chaque champ et chaque bouton sans aide, et ne peut pas saisir dans le mauvais champ ;
+  - les textes affichés sont justes, en français, avec les termes de `docs/glossary.md` ;
+  - les montants et les statuts de facture (à payer, en retard, payée) se lisent d'un coup d'œil ;
+  - le parcours s'enchaîne dans un ordre logique et l'action attendue est évidente ;
+  - une saisie invalide affiche un message compréhensible, pas un écran d'erreur.
+- Résultat : un défaut qui empêche de finir le parcours ou induit en erreur bloque la livraison ; les autres sont notés en issue.
 
 ## Le guide de décision
 
