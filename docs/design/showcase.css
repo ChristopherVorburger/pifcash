@@ -186,9 +186,7 @@ select {
 .row .main {
   grid-area: main;
   font-weight: var(--weight-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .row .amount {
   grid-area: amount;
@@ -239,6 +237,7 @@ a.row.late:hover {
 }
 .table .num {
   text-align: right;
+  white-space: nowrap;
 }
 .table tr.late td {
   background: var(--danger-bg);
