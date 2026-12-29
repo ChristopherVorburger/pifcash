@@ -4,7 +4,7 @@ L'index de référence est le tableau « Zone rules » de `AGENTS.local.md`, ass
 
 ## Rangement de `.claude/rules/`, par couche
 - `00-general/` : ce qui vaut pour tout `src/`.
-- `01-presentation/` : routes et actions serveur.
+- `01-presentation/` : routes, actions serveur et interface (design system, gabarits, implémentation).
 - `02-services/` : règles métier, autorisation, validation, adaptateurs.
 - `03-donnees/` : connexion, repositories, transactions.
 
