@@ -29,3 +29,9 @@ Part en production d'un bloc : s18 sort avec s13 et s14, pour qu'aucune facture 
 Lot 4 · Facturation électronique : s19-connect-pa, s20-transmit-e-invoice, s21-e-invoice-lifecycle
 Dépend du lot 3 : s19 → s13, s25 ; s20 → s25 ; s21 → s13, s14, s15, s18, s25 (donc du lot 2 par s15 → s10, s12 et s25 → s10, s12).
 Échéance : en production avant le 1er septembre 2027, date de l'obligation d'émission des PME (voir docs/prd.md, Constraints et Success criteria). Les lots 2 et 3 entiers passent donc avant cette date : s19 dépend de s25, qui dépend elle-même de s24, s18, s17, s16 et s12.
+
+## Hors lots : landing page
+
+Stratégie : produit d'abord (décision du 2026-12-29). La landing se fait à part, jamais dans une story, après le lot initial et quand l'ouverture à d'autres domaines est décidée.
+
+Pourquoi : l'hypothèse porte sur les relances automatiques, et se vérifie avec l'usage réel du premier vigneron, déjà acquis. Une landing testerait l'intérêt d'inconnus, qui ne pourraient pas s'inscrire avant l'ouverture de la production.
