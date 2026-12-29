@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Alert } from "@/shared/ui/alert";
+import { ErrorState } from "@/shared/ui/blocks/states";
 import { Button } from "@/shared/ui/button";
 import {
   Field,
@@ -15,7 +16,9 @@ type FormShellProps = {
   submitLabel: string;
   submittingLabel: string;
   savedMessage: ReactNode;
+  error?: string;
   action?: ComponentProps<"form">["action"];
+  onSubmit?: ComponentProps<"form">["onSubmit"];
   children: ReactNode;
 };
 
@@ -24,7 +27,9 @@ export function FormShell({
   submitLabel,
   submittingLabel,
   savedMessage,
+  error,
   action,
+  onSubmit,
   children,
 }: FormShellProps) {
   if (status === "saved") {
@@ -36,9 +41,15 @@ export function FormShell({
   }
   const submitting = status === "submitting";
   return (
-    <form action={action} aria-busy={submitting || undefined}>
+    <form
+      noValidate
+      action={action}
+      onSubmit={onSubmit}
+      aria-busy={submitting || undefined}
+    >
       <fieldset disabled={submitting} className="flex flex-col gap-4">
         {children}
+        {error && <ErrorState title={error} />}
         <Button type="submit" className="w-fit">
           {submitting ? submittingLabel : submitLabel}
         </Button>

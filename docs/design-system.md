@@ -70,13 +70,13 @@ Blocs (`src/shared/ui/blocks/`), neutres : ils reçoivent leurs données et leur
 | Bloc | Variantes et états |
 |---|---|
 | `StatusFilter` | pilules à choix unique, toujours une active, compteur facultatif |
-| `ResourceList` | liste mobile ; `status` `loading` / `error` / `ready` (vide si aucun élément) ; ligne `tone` `default` / `danger` ; ligne cliquable si `href` |
-| `ResourceTable` | tableau bureau ; mêmes états ; colonnes `align` `start` / `end` ; défilement horizontal sous 680 px |
-| `FormShell`, `FormField` | `status` `idle` / `submitting` / `saved` ; erreur de saisie par champ |
+| `ResourceList` | liste mobile ; `status` `loading` / `error` / `ready` (vide si aucun élément) ; ligne `tone` `default` / `danger` ; ligne cliquable si `href` ; un titre long passe à la ligne, jamais coupé |
+| `ResourceTable` | tableau bureau ; mêmes états ; colonnes `align` `start` / `end` ; défilement horizontal sous 680 px ; un texte long passe à la ligne, une colonne `end` jamais |
+| `FormShell`, `FormField` | `status` `idle` / `submitting` / `saved` ; reçoit `action` ou `onSubmit` ; bulle d'erreur du navigateur coupée (`noValidate`) ; erreur de saisie par champ (`error` de `FormField`) ; erreur générale au-dessus du bouton, saisie conservée (`error` de `FormShell`) |
 | `ConfirmDialog` | ouverte, ou avec une erreur de champ ; reçoit une action serveur |
 | `AppNav` | `bottom` (barre du bas, mobile) / `side` (menu de gauche, bureau) |
 | `UserMenu` | `icon` (barre du haut, mobile) / `full` (bas du menu, bureau) ; déconnexion inactive sans `onSignOut` |
-| `EmptyState`, `ErrorState` | vide et erreur, communs aux listes et tableaux |
+| `EmptyState`, `ErrorState` | vide et erreur, communs aux listes et tableaux ; `ErrorState` sert aussi à `FormShell` et à `src/app/error.tsx` |
 
 ## Layout and page templates
 Validés par le porteur du projet (DS-04). Sources : `src/shared/ui/layout/app-shell.tsx`
@@ -145,7 +145,7 @@ la liste). Chaque écran tient les quatre combinaisons.
 
 ## UI patterns
 - Formulaires : `FormShell` + `FormField` ; libellé au-dessus, aide en 12 px, l'erreur
-  remplace l'aide et colore la bordure ; pendant l'envoi tout est désactivé et le bouton dit
+  remplace l'aide et colore la bordure, jamais la bulle du navigateur ; pendant l'envoi tout est désactivé et le bouton dit
   « Enregistrement… ».
 - États : chaque liste ou tableau a ses quatre états — rempli, vide (`EmptyState`, avec
   l'action qui en sort), chargement (squelettes), erreur (`ErrorState`, avec « Réessayer »).

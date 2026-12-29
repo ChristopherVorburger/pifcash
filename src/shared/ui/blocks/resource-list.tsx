@@ -46,7 +46,7 @@ function Row({ item }: { item: ResourceListItem }) {
   );
   const content = (
     <>
-      <span className="truncate font-semibold">{item.title}</span>
+      <span className="font-semibold wrap-anywhere">{item.title}</span>
       <span className="text-right font-semibold">{item.meta}</span>
       <span className="text-sm text-muted-foreground">{item.subtitle}</span>
       <span className="text-right">{item.status}</span>

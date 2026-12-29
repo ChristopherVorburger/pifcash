@@ -272,6 +272,32 @@
           </form>
         </div>
         <div class="state">
+          <h3>Échec de l'enregistrement</h3>
+          <form class="phone" onsubmit="return false;">
+            <div class="field">
+              <label for="i1">Raison sociale</label
+              ><input class="input" id="i1" value="La Table d'Odette" />
+            </div>
+            <div class="field">
+              <label for="i2">E-mail de facturation</label
+              ><input
+                class="input"
+                id="i2"
+                value="compta@latabledodette.fr"
+              />
+            </div>
+            <div class="alert" role="alert" style="margin-bottom: 16px">
+              <span
+                ><b
+                  >Impossible d'enregistrer le client. La saisie est
+                  conservée.</b
+                ></span
+              >
+            </div>
+            <button class="btn btn-primary">Enregistrer le client</button>
+          </form>
+        </div>
+        <div class="state">
           <h3>Enregistré</h3>
           <div class="notice" role="status">
             Client enregistré : La Table d'Odette.
