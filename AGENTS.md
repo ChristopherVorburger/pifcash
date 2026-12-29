@@ -470,7 +470,7 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | singletons | `**/src/shared/**` | .claude/rules/00-general/singletons.md | Un client durable, une instance, `globalThis` hors production |
 | tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/00-general/tests.md | Commun à toutes les couches : emplacement, nommage `AC1 — …`, tests gelés, `Test budget`, `Test focused` |
 | e2e-tests | `**/e2e/**` | .claude/rules/00-general/e2e-tests.md | Au plus une spec par story, sur un effet visible ; rien de simulé (Mailpit), une fois à la livraison |
-| strategie-tests | toujours chargée | .claude/rules/00-general/strategie-tests.md | Définition de fini en commandes, une règle à un seul niveau de test |
+| strategie-tests | toujours chargée | .claude/rules/00-general/strategie-tests.md | Définition de fini en commandes ; chaque règle métier codée a son test dans la même story, à un seul niveau |
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
 | design-system | `**/src/**/*.tsx`, `**/src/app/globals.css` | .claude/rules/01-presentation/design-system.md | Tokens et blocs de `docs/design-system.md` seulement ; ni couleur en dur, ni ombre portée, ni flou ; un écart se demande |
 | layout-gabarits | `**/src/app/**/*.tsx`, `**/src/shared/ui/layout/**` | .claude/rules/01-presentation/layout-gabarits.md | Écran connecté dans `AppShell`, page dans `ListPage`, `DetailPage` ou `FormPage` ; un écart se corrige dans le gabarit |
@@ -489,6 +489,6 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | repository | `**/src/features/*/repository.ts` | .claude/rules/03-donnees/repository.md | Seul accès à `db`, chaque requête filtrée par domaine |
 | transactions | `**/src/features/*/repository.ts`, `**/src/features/*/service.ts` | .claude/rules/03-donnees/transactions.md | `withTransaction` appelé par le service, appel externe après le commit |
 | repository-tests | `**/src/features/*/repository.test.ts`, `**/src/shared/db/**/*.test.ts` | .claude/rules/03-donnees/repository-tests.md | Vrai Postgres local, données propres à chaque test, seulement ce que le SQL prouve |
-| dependances | `**/package.json`, `**/pnpm-workspace.yaml` | .claude/rules/00-general/dependances.md | Jamais de `minimumReleaseAgeExclude` commité : prendre une version plus ancienne |
+| dependances | `**/package.json`, `**/pnpm-workspace.yaml` | .claude/rules/00-general/dependances.md | Un ADR pour tout ajout dans `dependencies` ; jamais de `minimumReleaseAgeExclude` commité : prendre une version plus ancienne |
 
 La rule `migrations` (docs/choix.md) sera posée avec la première migration (s01), qui lui servira d'anchor.

@@ -1,7 +1,8 @@
 # Design system — PifCash
 
 ## Direction
-Direction A « Registre », choisie par le porteur du projet (DS-02) : un outil de gestion sobre,
+Direction A « Registre », choisie par le porteur du projet (DS-02,
+[ADR 025](decisions/025-direction-visuelle-registre.md)) : un outil de gestion sobre,
 lisible au premier coup d'œil, lie-de-vin comme seule couleur de marque, chiffres tabulaires.
 Vitrines : `docs/design/` (`design-system.html`, `blocks.html`, `app.html`, styles dans
 `showcase.css`) — des références, régénérées quand ce fichier change ; jamais la source.
