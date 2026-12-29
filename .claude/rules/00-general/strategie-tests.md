@@ -20,6 +20,8 @@ Et quand :
 
 ## Règles à protéger
 
+Chaque règle métier codée a sa ligne dans ce tableau et son test, dans la même story. Sinon, elle va dans « Ce qu'on ne teste pas, et pourquoi », avec la raison.
+
 | Règle | Si elle casse | Niveau | Fichier de test | État |
 |---|---|---|---|---|
 | Matrice rôle × action : refus par défaut ; vigneron, agent, comptable ; dépanneur refusé partout | Faille d'autorisation, dépanneur qui lit les factures | Unitaire, politique d'accès (seul test de la matrice) | `src/shared/auth/policy.test.ts` (chemin posé par s01) | à écrire |
