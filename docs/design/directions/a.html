@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Direction A · Registre</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f7f8;
+        --surface: #ffffff;
+        --line: #e3e6ea;
+        --text: #1a1f26;
+        --muted: #5d6673;
+        --accent: #5b1f36;
+        --on-accent: #fbf6f8;
+        --late: #b4232d;
+        --late-bg: #fbeaeb;
+        --due: #7a5a00;
+        --paid: #2f6b46;
+        --radius: 6px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #12161b;
+          --surface: #1a2027;
+          --line: #2a323c;
+          --text: #e8ecf0;
+          --muted: #9aa5b2;
+          --accent: #e0a3bb;
+          --on-accent: #2a0f1a;
+          --late: #ff8a8f;
+          --late-bg: #3a1c20;
+          --due: #e2c169;
+          --paid: #7fc79a;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #12161b;
+        --surface: #1a2027;
+        --line: #2a323c;
+        --text: #e8ecf0;
+        --muted: #9aa5b2;
+        --accent: #e0a3bb;
+          --on-accent: #2a0f1a;
+        --late: #ff8a8f;
+        --late-bg: #3a1c20;
+        --due: #e2c169;
+        --paid: #7fc79a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font:
+          400 15px/1.4 "Hanken Grotesk",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .shell {
+        display: grid;
+        min-height: 100vh;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .side {
+        display: none;
+      }
+      .main {
+        padding: 12px 16px 88px;
+        max-width: 980px;
+        width: 100%;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 0 12px;
+      }
+      .top h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .domain {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .theme {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 6px 10px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .summary {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--muted);
+        padding: 8px 0 12px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .summary b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .summary .l b {
+        color: var(--late);
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 0;
+      }
+      .filters button {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .filters button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+
+      .list {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .head,
+      .row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        padding: 9px 12px;
+        align-items: baseline;
+      }
+      .head {
+        display: none;
+      }
+      .row + .row {
+        border-top: 1px solid var(--line);
+      }
+      .row.late {
+        box-shadow: inset 3px 0 0 var(--late);
+        background: var(--late-bg);
+      }
+      .client {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .amount {
+        text-align: right;
+        font-weight: 600;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .status {
+        text-align: right;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .s-late {
+        color: var(--late);
+      }
+      .s-due {
+        color: var(--due);
+      }
+      .s-paid {
+        color: var(--paid);
+      }
+      .act {
+        display: none;
+      }
+      .pay {
+        border: 1px solid var(--line);
+        background: transparent;
+        border-radius: var(--radius);
+        padding: 4px 8px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+      }
+      .tabbar a {
+        text-align: center;
+        padding: 10px 0 14px;
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .tabbar a[aria-current] {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .tabbar svg {
+        display: block;
+        margin: 0 auto 2px;
+      }
+
+      @media (min-width: 900px) {
+        .shell {
+          grid-template-columns: 220px minmax(0, 1fr);
+        }
+        .side {
+          display: block;
+          border-right: 1px solid var(--line);
+          padding: 20px 12px;
+          background: var(--surface);
+        }
+        .side .brand {
+          font-weight: 700;
+          color: var(--accent);
+          padding: 0 10px 16px;
+        }
+        .side a {
+          display: block;
+          padding: 7px 10px;
+          border-radius: var(--radius);
+          color: var(--muted);
+          text-decoration: none;
+        }
+        .side a[aria-current] {
+          background: var(--bg);
+          color: var(--accent);
+          box-shadow: inset 3px 0 0 var(--accent);
+          font-weight: 600;
+        }
+        .tabbar {
+          display: none;
+        }
+        .main {
+          padding: 20px 32px;
+        }
+        .head,
+        .row {
+          grid-template-columns: 110px 1fr 110px 96px 96px 110px 120px;
+        }
+        .head {
+          display: grid;
+          font-size: 12px;
+          color: var(--muted);
+          border-bottom: 1px solid var(--line);
+        }
+        .head span:nth-child(3),
+        .head span:nth-child(6) {
+          text-align: right;
+        }
+        .row {
+          padding: 7px 12px;
+        }
+        .meta {
+          font-size: 14px;
+          color: var(--text);
+        }
+        .meta.n {
+          color: var(--muted);
+        }
+        .act {
+          display: block;
+          text-align: right;
+        }
+      }
+    
+@media (max-width: 899px) {
+  .row { grid-template-areas: "client amount" "n status"; }
+  .row > :nth-child(1) { grid-area: n; }
+  .row > :nth-child(2) { grid-area: client; }
+  .row > :nth-child(3) { grid-area: amount; }
+  .row > :nth-child(6) { grid-area: status; }
+  .row > :nth-child(4), .row > :nth-child(5) { display: none; }
+}
+</style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="side" aria-label="Navigation">
+        <div class="brand">PifCash</div>
+        <a href="#">Commandes</a>
+        <a href="#" aria-current="page">Factures</a>
+        <a href="#">Clients</a>
+        <a href="#">Vins</a>
+      </nav>
+      <main class="main">
+        <div class="top">
+          <div>
+            <h1>Factures</h1>
+            <div class="domain">Domaine des Trois Ruisseaux</div>
+          </div>
+          <button class="theme" type="button" data-toggle>Thème sombre</button>
+        </div>
+        <div class="summary">
+          <span class="l">En retard <b>2 468,40 €</b></span>
+          <span>À payer <b>2 724,60 €</b></span>
+          <span>Payées en décembre <b>1 530,00 €</b></span>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrer par statut">
+          <button aria-pressed="true">Toutes (8)</button>
+          <button aria-pressed="false">En retard (2)</button>
+          <button aria-pressed="false">À payer (3)</button>
+          <button aria-pressed="false">Payées (3)</button>
+        </div>
+        <div class="list" role="table" aria-label="Factures">
+          <div class="head" role="row">
+            <span>Numéro</span><span>Client</span><span>Montant TTC</span
+            ><span>Émise le</span><span>Échéance</span><span>Statut</span
+            ><span></span>
+          </div>
+          <div class="row late" role="row">
+            <span class="meta n">F-2026-0045</span
+            ><span class="client">La Table d'Odette</span
+            ><span class="amount">2 090,40 €</span
+            ><span class="meta">10/11/2026</span
+            ><span class="meta">10/12/2026</span
+            ><span class="status s-late">En retard, 12 j</span
+            ><span class="act"><button class="pay">Marquer payée</button></span>
+          </div>
+          <div class="row late" role="row">
+            <span class="meta n">F-2026-0044</span
+            ><span class="client">Bistrot Paulette</span
+            ><span class="amount">378,00 €</span
+            ><span class="meta">05/11/2026</span
+            ><span class="meta">05/12/2026</span
+            ><span class="status s-late">En retard, 17 j</span
+            ><span class="act"><button class="pay">Marquer payée</button></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0046</span
+            ><span class="client">Le Petit Zinc</span
+            ><span class="amount">864,00 €</span
+            ><span class="meta">12/12/2026</span
+            ><span class="meta">22/12/2026</span
+            ><span class="status s-due">Échéance aujourd'hui</span
+            ><span class="act"><button class="pay">Marquer payée</button></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0047</span
+            ><span class="client">Chez Marcel</span
+            ><span class="amount">612,60 €</span
+            ><span class="meta">15/12/2026</span
+            ><span class="meta">14/01/2027</span
+            ><span class="status s-due">À payer</span
+            ><span class="act"><button class="pay">Marquer payée</button></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0048</span
+            ><span class="client">Le Comptoir de Lise</span
+            ><span class="amount">1 248,00 €</span
+            ><span class="meta">18/12/2026</span
+            ><span class="meta">17/01/2027</span
+            ><span class="status s-due">À payer</span
+            ><span class="act"><button class="pay">Marquer payée</button></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0043</span
+            ><span class="client">Les Caves du Marais</span
+            ><span class="amount">1 530,00 €</span
+            ><span class="meta">28/10/2026</span
+            ><span class="meta">27/11/2026</span
+            ><span class="status s-paid">Payée le 03/12</span
+            ><span class="act"></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0042</span
+            ><span class="client">Chez Marcel</span
+            ><span class="amount">702,00 €</span
+            ><span class="meta">20/10/2026</span
+            ><span class="meta">19/11/2026</span
+            ><span class="status s-paid">Payée le 18/11</span
+            ><span class="act"></span>
+          </div>
+          <div class="row" role="row">
+            <span class="meta n">F-2026-0041</span
+            ><span class="client">Le Comptoir de Lise</span
+            ><span class="amount">945,00 €</span
+            ><span class="meta">08/10/2026</span
+            ><span class="meta">07/11/2026</span
+            ><span class="status s-paid">Payée le 30/10</span
+            ><span class="act"></span>
+          </div>
+        </div>
+      </main>
+      <nav class="tabbar" aria-label="Navigation">
+        <a href="#"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M4 6h16M4 12h16M4 18h10" /></svg
+          >Commandes</a
+        >
+        <a href="#" aria-current="page"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M6 3h9l3 3v15H6z" />
+            <path d="M9 11h6M9 15h6" /></svg
+          >Factures</a
+        >
+        <a href="#"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg
+          >Clients</a
+        >
+        <a href="#"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M9 3h6v5c0 3-1 4-1 6v7h-4v-7c0-2-1-3-1-6z" /></svg
+          >Vins</a
+        >
+      </nav>
+    </div>
+    <script>
+      const b = document.querySelector("[data-toggle]");
+      const set = (t) => {
+        document.documentElement.dataset.theme = t;
+        b.textContent = t === "dark" ? "Thème clair" : "Thème sombre";
+      };
+      set(
+        new URLSearchParams(location.search).get("theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      );
+      b.onclick = () =>
+        set(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        );
+      document
+        .querySelectorAll(".filters button")
+        .forEach(
+          (x) =>
+            (x.onclick = () =>
+              document
+                .querySelectorAll(".filters button")
+                .forEach((y) => y.setAttribute("aria-pressed", y === x))),
+        );
+    </script>
+  </body>
+</html>

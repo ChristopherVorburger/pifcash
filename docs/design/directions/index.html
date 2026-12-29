@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois directions · liste des factures</title>
+<style>
+body { margin: 0; padding: 16px; background: #e9eaec; font: 14px/1.4 system-ui, sans-serif; color: #1a1f26; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+p { margin: 0 0 16px; color: #555; }
+.bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.bar button { border: 1px solid #bbb; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.bar button[aria-pressed="true"] { background: #1a1f26; color: #fff; }
+.grid { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 8px; }
+figure { margin: 0; flex: none; }
+figcaption { font-weight: 600; margin-bottom: 6px; }
+iframe { border: 1px solid #c8c8c8; border-radius: 12px; background: #fff; display: block; }
+</style>
+</head>
+<body>
+<h1>Trois directions de la liste des factures (s09)</h1>
+<p>A · densité, B · typographie et hiérarchie, C · couleur. Même contenu, même écran.</p>
+<div class="bar">
+  <button data-w="390" data-h="780" aria-pressed="true">Mobile</button>
+  <button data-w="1100" data-h="720" aria-pressed="false">Bureau</button>
+  <button data-t="light" aria-pressed="true">Clair</button>
+  <button data-t="dark" aria-pressed="false">Sombre</button>
+</div>
+<div class="grid">
+  <figure><figcaption>A · Registre</figcaption><iframe data-src="a.html"></iframe></figure>
+  <figure><figcaption>B · Le montant d'abord</figcaption><iframe data-src="b.html"></iframe></figure>
+  <figure><figcaption>C · Le statut en couleur</figcaption><iframe data-src="c.html"></iframe></figure>
+</div>
+<script>
+let w = 390, h = 780, t = 'light';
+const render = () => document.querySelectorAll('iframe').forEach(f => { f.width = w; f.height = h; f.src = f.dataset.src + '?theme=' + t; });
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { w = +b.dataset.w; h = +b.dataset.h; document.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { t = b.dataset.t; document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tokens · PifCash</title>
+    <link rel="stylesheet" href="showcase.css" />
+    <style>
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: var(--space-4);
+      }
+      .panel {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-4);
+      }
+      .panel > h2 {
+        margin-top: 0;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: var(--space-2);
+      }
+      .sw {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .sw i {
+        display: block;
+        height: 40px;
+        border-bottom: 1px solid var(--line);
+      }
+      .sw div {
+        padding: 6px var(--space-2);
+        font-size: var(--text-xs);
+      }
+      .sw b {
+        display: block;
+        font-size: var(--text-sm);
+      }
+      .sw code {
+        color: var(--muted);
+      }
+      .type p {
+        margin: 0 0 var(--space-2);
+      }
+      .type small {
+        color: var(--muted);
+        font-size: var(--text-xs);
+        margin-left: var(--space-2);
+      }
+      .spaces div {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font-size: var(--text-xs);
+        color: var(--muted);
+        margin-bottom: var(--space-1);
+      }
+      .spaces i {
+        display: block;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+      .radii {
+        display: flex;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+      }
+      .radii div {
+        width: 96px;
+        height: 56px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        font-size: var(--text-xs);
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sc">
+      <div class="sc-top">
+        <h1>PifCash · Tokens (direction A, Registre)</h1>
+        <nav>
+          <a href="design-system.html" aria-current="page">Tokens</a
+          ><a href="blocks.html">Blocs</a><a href="app.html">App</a>
+        </nav>
+      </div>
+      <p>
+        Chaque token est montré en clair et en sombre, côte à côte. Police
+        Hanken Grotesk, chiffres tabulaires partout.
+      </p>
+
+      <div class="panels">
+        <section class="panel" data-theme="light" id="tpl">
+          <h2>Thème clair</h2>
+          <h3>Couleurs</h3>
+          <div class="swatches">
+            <div class="sw" data-var="--bg">
+              <i></i>
+              <div><b>Fond</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--surface">
+              <i></i>
+              <div><b>Surface</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--line">
+              <i></i>
+              <div><b>Trait</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--text">
+              <i></i>
+              <div><b>Texte</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--muted">
+              <i></i>
+              <div><b>Texte secondaire</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--accent">
+              <i></i>
+              <div><b>Lie-de-vin</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--on-accent">
+              <i></i>
+              <div><b>Sur lie-de-vin</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--danger">
+              <i></i>
+              <div><b>En retard, erreur</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--danger-bg">
+              <i></i>
+              <div><b>Fond en retard</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--warning">
+              <i></i>
+              <div><b>À payer</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--success">
+              <i></i>
+              <div><b>Payée</b><code></code></div>
+            </div>
+            <div class="sw" data-var="--skeleton">
+              <i></i>
+              <div><b>Chargement</b><code></code></div>
+            </div>
+          </div>
+
+          <h3>Typographie</h3>
+          <div class="type">
+            <p
+              style="font-size: var(--text-lg); font-weight: var(--weight-bold)"
+            >
+              Factures<small>20 px, gras : titre d'écran</small>
+            </p>
+            <p style="font-weight: var(--weight-semibold)">
+              La Table d'Odette 2 090,40 €<small
+                >15 px, demi-gras : client, montant</small
+              >
+            </p>
+            <p>
+              Échéance le 14/01/2027<small>15 px, normal : texte courant</small>
+            </p>
+            <p style="font-size: var(--text-sm); color: var(--muted)">
+              F-2026-0045, émise le 10/11/2026<small
+                >13 px : détails, filtres, statuts</small
+              >
+            </p>
+            <p style="font-size: var(--text-xs); color: var(--muted)">
+              Montant TTC<small>12 px : en-têtes de tableau, onglets</small>
+            </p>
+          </div>
+
+          <h3>Espacements</h3>
+          <div class="spaces">
+            <div><i style="width: var(--space-1)"></i>4 px</div>
+            <div><i style="width: var(--space-2)"></i>8 px</div>
+            <div>
+              <i style="width: var(--space-3)"></i>12 px : marge intérieure des
+              lignes
+            </div>
+            <div>
+              <i style="width: var(--space-4)"></i>16 px : marge d'écran sur
+              mobile
+            </div>
+            <div><i style="width: var(--space-5)"></i>20 px</div>
+            <div><i style="width: var(--space-6)"></i>24 px</div>
+            <div>
+              <i style="width: var(--space-8)"></i>32 px : marge d'écran sur
+              bureau
+            </div>
+          </div>
+
+          <h3>Rayons</h3>
+          <div class="radii">
+            <div style="border-radius: var(--radius)">6 px : tout</div>
+            <div style="border-radius: var(--radius-pill)">
+              pilule : filtres
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script>
+      const tpl = document.getElementById("tpl");
+      const dark = tpl.cloneNode(true);
+      dark.id = "";
+      dark.dataset.theme = "dark";
+      dark.querySelector("h2").textContent = "Thème sombre";
+      tpl.after(dark);
+      document.querySelectorAll(".sw").forEach((sw) => {
+        const v = getComputedStyle(sw).getPropertyValue(sw.dataset.var).trim();
+        sw.querySelector("i").style.background = v;
+        sw.querySelector("code").textContent = v;
+      });
+    </script>
+  </body>
+</html>

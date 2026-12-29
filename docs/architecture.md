@@ -5,7 +5,7 @@ New project : stack recommandée par /ztp-architect à partir de docs/choix.md, 
 
 ## Stack
 - Monolithe full-stack, organisé par feature — [ADR 001](decisions/001-monolithe-nextjs-par-feature.md)
-- Next.js 16 (App Router), TypeScript strict, sans Tailwind (style décidé par /ztp-design-system) — [ADR 002](decisions/002-nextjs-typescript.md)
+- Next.js 16 (App Router), TypeScript strict — [ADR 002](decisions/002-nextjs-typescript.md) ; style Tailwind CSS 4 + shadcn/ui (Radix) — [ADR 024](decisions/024-style-tailwind-shadcn.md)
 - PostgreSQL 18 — [ADR 003](decisions/003-postgresql.md), auto-hébergé sur un VPS OVH en UE — [ADR 004](decisions/004-hebergement-vps-ovh.md), sauvegardes chiffrées vers Backblaze — [ADR 005](decisions/005-sauvegardes-chiffrees-backblaze.md)
 - Drizzle ORM 0.x + `pg` — [ADR 006](decisions/006-orm-drizzle.md) ; migrations drizzle-kit 0.x, `migrate()` en production — [ADR 007](decisions/007-migrations-drizzle-kit.md) ; tables au pluriel, colonnes snake_case — [ADR 008](decisions/008-nommage-base-pluriel-snake-case.md)
 - Better Auth (organization, admin, twoFactor) — [ADR 009](decisions/009-auth-better-auth.md), installé par s01

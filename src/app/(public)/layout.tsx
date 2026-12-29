@@ -1,0 +1,5 @@
+export default function PublicLayout({ children }: LayoutProps<"/">) {
+  return (
+    <main className="mx-auto w-full max-w-form px-4 py-8">{children}</main>
+  );
+}

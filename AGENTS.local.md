@@ -21,8 +21,8 @@ Plan validation:   human
 Ship confirmation: human
 Story track:       auto
 Flow threshold:    2
-Design source:     —
-Design skill:      —
+Design source:     internal
+Design skill:      frontend-design
 Design tool:       —
 Design validation: human
 Test budget:       25
@@ -194,6 +194,9 @@ Stack : Next.js 16 (App Router) en TypeScript strict, PostgreSQL 18, Drizzle ORM
 | e2e-tests | `**/e2e/**` | .claude/rules/00-general/e2e-tests.md | Au plus une spec par story, sur un effet visible ; rien de simulé (Mailpit), une fois à la livraison |
 | strategie-tests | toujours chargée | .claude/rules/00-general/strategie-tests.md | Définition de fini en commandes, une règle à un seul niveau de test |
 | routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | Groupes `(public)` / `(app)`, route handler pour l'externe, domaine jamais dans l'URL |
+| design-system | `**/src/**/*.tsx`, `**/src/app/globals.css` | .claude/rules/01-presentation/design-system.md | Tokens et blocs de `docs/design-system.md` seulement ; ni couleur en dur, ni ombre portée, ni flou ; un écart se demande |
+| layout-gabarits | `**/src/app/**/*.tsx`, `**/src/shared/ui/layout/**` | .claude/rules/01-presentation/layout-gabarits.md | Écran connecté dans `AppShell`, page dans `ListPage`, `DetailPage` ou `FormPage` ; un écart se corrige dans le gabarit |
+| implementation-ui | `**/src/**/*.tsx` | .claude/rules/01-presentation/implementation-ui.md | Composants de `src/shared/ui/` jamais recréés, `lucide-react` seul, vrais états de liste, écran regardé en quatre combinaisons |
 | actions | `**/src/features/*/actions.ts` | .claude/rules/01-presentation/actions.md | Lit la session, appelle le service, ni règle métier ni droits |
 | presentation-tests | `**/src/features/*/actions.test.ts`, `**/src/app/**/*.test.ts` | .claude/rules/01-presentation/presentation-tests.md | Service simulé ; le 403 prouvé une fois ; route handler : parsing, GET sans effet, page neutre |
 | service | `**/src/features/*/service.ts` | .claude/rules/02-services/service.md | Rôle d'abord, puis domaine sur la ligne (ADR 023), refus par défaut |

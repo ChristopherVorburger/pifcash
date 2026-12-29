@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App · PifCash</title>
+    <link rel="stylesheet" href="showcase.css" />
+    <style>
+      .shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .shell > .side {
+        display: none;
+      }
+      .page {
+        padding: var(--space-3) var(--space-4) 96px;
+        max-width: 980px;
+        width: 100%;
+      }
+      .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-1) 0 var(--space-3);
+      }
+      .top h1 {
+        font-size: var(--text-lg);
+        margin: 0;
+      }
+      .top .domain {
+        color: var(--muted);
+        font-size: var(--text-sm);
+      }
+      .back {
+        display: inline-block;
+        color: var(--muted);
+        font-size: var(--text-sm);
+        text-decoration: none;
+        margin-bottom: var(--space-2);
+      }
+      .shell > .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+      .desk {
+        display: none;
+      }
+      .facts {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .facts div {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 9px var(--space-3);
+      }
+      .facts div + div {
+        border-top: 1px solid var(--line);
+      }
+      .facts dt {
+        color: var(--muted);
+      }
+      .facts dd {
+        margin: 0;
+        text-align: right;
+        font-weight: var(--weight-semibold);
+      }
+      .actions-bar {
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        margin: var(--space-4) 0;
+      }
+      .history {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: var(--text-sm);
+      }
+      .history li {
+        padding: var(--space-2) 0;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .history li b {
+        color: var(--text);
+        font-weight: var(--weight-semibold);
+      }
+      h2.sec {
+        font-size: var(--text-md);
+        margin: var(--space-6) 0 var(--space-2);
+      }
+      dialog {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--text);
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 0.4);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 84px;
+        z-index: 10;
+      }
+      .form-wrap {
+        max-width: 420px;
+        margin-top: var(--space-4);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 900px) {
+        .shell {
+          grid-template-columns: 220px minmax(0, 1fr);
+        }
+        .shell > .side {
+          display: block;
+        }
+        .shell > .tabbar {
+          display: none;
+        }
+        .page {
+          padding: var(--space-5) var(--space-8);
+        }
+        .mob {
+          display: none;
+        }
+        .desk {
+          display: table;
+        }
+        .toast {
+          bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="side" aria-label="Navigation">
+        <div class="brand">PifCash</div>
+        <a href="#commandes" data-nav="commandes">Commandes</a>
+        <a href="#factures" data-nav="factures">Factures</a>
+        <a href="#clients" data-nav="clients">Clients</a>
+        <a href="#vins" data-nav="vins">Vins</a>
+      </nav>
+
+      <main class="page">
+        <!-- Factures (s09) -->
+        <section data-screen="factures">
+          <div class="top">
+            <div>
+              <h1>Factures</h1>
+              <div class="domain">Domaine des Trois Ruisseaux</div>
+            </div>
+            <button class="btn" type="button" data-toggle>Thème sombre</button>
+          </div>
+          <div class="summary" id="summary"></div>
+          <div
+            class="filters"
+            role="group"
+            aria-label="Filtrer par statut"
+            id="filters"
+          ></div>
+          <div class="list mob" id="list"></div>
+          <table class="table desk">
+            <thead>
+              <tr>
+                <th>Numéro</th>
+                <th>Client</th>
+                <th class="num">Montant TTC</th>
+                <th>Émise le</th>
+                <th>Échéance</th>
+                <th>Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </section>
+
+        <!-- Détail d'une facture (s09) -->
+        <section data-screen="facture" hidden>
+          <a class="back" href="#factures">Retour aux factures</a>
+          <div class="top">
+            <div>
+              <h1 id="d-title"></h1>
+              <div class="domain" id="d-client"></div>
+            </div>
+            <button class="btn" type="button" data-toggle>Thème sombre</button>
+          </div>
+          <dl class="facts" id="d-facts"></dl>
+          <div class="actions-bar" id="d-actions"></div>
+          <h2 class="sec">Historique</h2>
+          <ul class="history" id="d-history"></ul>
+        </section>
+
+        <!-- Clients (s03) -->
+        <section data-screen="clients" hidden>
+          <div class="top">
+            <div>
+              <h1>Clients</h1>
+              <div class="domain">Domaine des Trois Ruisseaux</div>
+            </div>
+            <button class="btn" type="button" data-toggle>Thème sombre</button>
+          </div>
+          <div class="actions-bar">
+            <button class="btn btn-primary" id="add-client">
+              Ajouter un client
+            </button>
+          </div>
+          <div class="list" id="clients"></div>
+          <div class="form-wrap" id="client-form" hidden>
+            <h2 class="sec">Nouveau client</h2>
+            <form novalidate>
+              <div class="field" id="cf-name">
+                <label for="c1">Raison sociale</label
+                ><input class="input" id="c1" name="name" /><span
+                  class="error"
+                  hidden
+                  >La raison sociale est obligatoire.</span
+                >
+              </div>
+              <div class="field">
+                <label for="c2">Adresse</label
+                ><input class="input" id="c2" name="address" />
+              </div>
+              <div class="field" id="cf-mail">
+                <label for="c3">E-mail de facturation</label
+                ><input class="input" id="c3" name="email" type="email" /><span
+                  class="hint"
+                  >Les factures et les relances partent à cette adresse.</span
+                ><span class="error" hidden
+                  >Cette adresse e-mail n'est pas valide.</span
+                >
+              </div>
+              <div class="field">
+                <label for="c4">SIREN (facultatif)</label
+                ><input
+                  class="input"
+                  id="c4"
+                  name="siren"
+                  inputmode="numeric"
+                />
+              </div>
+              <div class="field">
+                <label for="c5">Fréquence de rappel de commande</label
+                ><select class="input" id="c5" name="freq">
+                  <option>Aucun</option>
+                  <option>Chaque semaine</option>
+                  <option>Toutes les deux semaines</option>
+                  <option>Chaque mois</option>
+                </select>
+              </div>
+              <div class="actions-bar">
+                <button class="btn" type="button" id="cancel-client">
+                  Annuler</button
+                ><button class="btn btn-primary" type="submit">
+                  Enregistrer le client
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Hors maquette -->
+        <section data-screen="ailleurs" hidden>
+          <div class="top">
+            <div>
+              <h1 id="a-title"></h1>
+              <div class="domain">Domaine des Trois Ruisseaux</div>
+            </div>
+            <button class="btn" type="button" data-toggle>Thème sombre</button>
+          </div>
+          <div class="empty">
+            <strong>Écran hors maquette</strong>
+            <p id="a-text"></p>
+            <a class="btn" href="#factures">Retour aux factures</a>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="Navigation">
+        <a href="#commandes" data-nav="commandes"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M4 6h16M4 12h16M4 18h10" /></svg
+          >Commandes</a
+        >
+        <a href="#factures" data-nav="factures"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M6 3h9l3 3v15H6z" />
+            <path d="M9 11h6M9 15h6" /></svg
+          >Factures</a
+        >
+        <a href="#clients" data-nav="clients"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg
+          >Clients</a
+        >
+        <a href="#vins" data-nav="vins"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M9 3h6v5c0 3-1 4-1 6v7h-4v-7c0-2-1-3-1-6z" /></svg
+          >Vins</a
+        >
+      </nav>
+    </div>
+
+    <dialog id="pay">
+      <form class="dialog" method="dialog">
+        <h3 id="p-title"></h3>
+        <p id="p-text"></p>
+        <div class="field" id="p-field">
+          <label for="p-date">Date du paiement</label
+          ><input class="input" id="p-date" type="date" /><span
+            class="error"
+            hidden
+            id="p-err"
+          ></span>
+        </div>
+        <div class="actions">
+          <button class="btn" value="cancel" formnovalidate>Annuler</button
+          ><button class="btn btn-primary" id="p-ok" value="ok">
+            Marquer payée
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast notice" role="status" id="toast" hidden></div>
+
+    <script>
+      const TODAY = "2026-12-22";
+      const invoices = [
+        {
+          n: "F-2026-0045",
+          c: "La Table d'Odette",
+          a: 209040,
+          e: "2026-11-10",
+          d: "2026-12-10",
+          p: null,
+          sent: "compta@latabledodette.fr",
+          rem: ["2026-12-11", "2026-12-18"],
+        },
+        {
+          n: "F-2026-0044",
+          c: "Bistrot Paulette",
+          a: 37800,
+          e: "2026-11-05",
+          d: "2026-12-05",
+          p: null,
+          sent: "factures@bistrotpaulette.fr",
+          rem: ["2026-12-06", "2026-12-13", "2026-12-20"],
+        },
+        {
+          n: "F-2026-0046",
+          c: "Le Petit Zinc",
+          a: 86400,
+          e: "2026-12-12",
+          d: "2026-12-22",
+          p: null,
+          sent: "contact@lepetitzinc.fr",
+          rem: [],
+        },
+        {
+          n: "F-2026-0047",
+          c: "Chez Marcel",
+          a: 61260,
+          e: "2026-12-15",
+          d: "2027-01-14",
+          p: null,
+          sent: "marcel@chezmarcel.fr",
+          rem: [],
+        },
+        {
+          n: "F-2026-0048",
+          c: "Le Comptoir de Lise",
+          a: 124800,
+          e: "2026-12-18",
+          d: "2027-01-17",
+          p: null,
+          sent: "lise@comptoirdelise.fr",
+          rem: [],
+        },
+        {
+          n: "F-2026-0043",
+          c: "Les Caves du Marais",
+          a: 153000,
+          e: "2026-10-28",
+          d: "2026-11-27",
+          p: "2026-12-03",
+          sent: "compta@cavesdumarais.fr",
+          rem: [],
+        },
+        {
+          n: "F-2026-0042",
+          c: "Chez Marcel",
+          a: 70200,
+          e: "2026-10-20",
+          d: "2026-11-19",
+          p: "2026-11-18",
+          sent: "marcel@chezmarcel.fr",
+          rem: [],
+        },
+        {
+          n: "F-2026-0041",
+          c: "Le Comptoir de Lise",
+          a: 94500,
+          e: "2026-10-08",
+          d: "2026-11-07",
+          p: "2026-10-30",
+          sent: "lise@comptoirdelise.fr",
+          rem: [],
+        },
+      ];
+      invoices.forEach(
+        (i) =>
+          (i.h = i.p
+            ? [
+                {
+                  t: `Marquée payée, paiement du ${fd(i.p)}`,
+                  by: "Paul Arnaud",
+                  at: i.p,
+                },
+              ]
+            : []),
+      );
+      const clients = [
+        {
+          n: "La Table d'Odette",
+          m: "compta@latabledodette.fr",
+          f: "Chaque mois",
+        },
+        {
+          n: "Bistrot Paulette",
+          m: "factures@bistrotpaulette.fr",
+          f: "Toutes les deux semaines",
+        },
+        { n: "Chez Marcel", m: "marcel@chezmarcel.fr", f: "Chaque mois" },
+        { n: "Le Comptoir de Lise", m: "lise@comptoirdelise.fr", f: "Aucun" },
+        {
+          n: "Le Petit Zinc",
+          m: "contact@lepetitzinc.fr",
+          f: "Chaque semaine",
+        },
+        { n: "Les Caves du Marais", m: "compta@cavesdumarais.fr", f: "Aucun" },
+      ];
+      let filter = "all",
+        current = null;
+
+      function eur(c) {
+        return (
+          (c / 100)
+            .toLocaleString("fr-FR", { minimumFractionDigits: 2 })
+            .replace(/\u202f/g, "\u00a0") + "\u00a0€"
+        );
+      }
+      function fd(s, y = true) {
+        const [Y, M, D] = s.split("-");
+        return y ? `${D}/${M}/${Y}` : `${D}/${M}`;
+      }
+      function days(a, b) {
+        return Math.round((new Date(b) - new Date(a)) / 864e5);
+      }
+      function st(i) {
+        if (i.p)
+          return { k: "paid", cls: "s-paid", t: `Payée le ${fd(i.p, false)}` };
+        if (TODAY > i.d)
+          return {
+            k: "late",
+            cls: "s-late",
+            t: `En retard, ${days(i.d, TODAY)} j`,
+          };
+        return {
+          k: "due",
+          cls: "s-due",
+          t: i.d === TODAY ? "Échéance aujourd'hui" : "À payer",
+        };
+      }
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+      function renderList() {
+        const shown = invoices.filter(
+          (i) => filter === "all" || st(i).k === filter,
+        );
+        const sum = (k) =>
+          invoices.filter((i) => st(i).k === k).reduce((s, i) => s + i.a, 0);
+        const count = (k) =>
+          invoices.filter((i) => k === "all" || st(i).k === k).length;
+        document.getElementById("summary").innerHTML =
+          `<span class="l">En retard <b>${eur(sum("late"))}</b></span><span>À payer <b>${eur(sum("due"))}</b></span>`;
+        document.getElementById("filters").innerHTML = [
+          ["all", "Toutes"],
+          ["late", "En retard"],
+          ["due", "À payer"],
+          ["paid", "Payées"],
+        ]
+          .map(
+            ([k, l]) =>
+              `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l} (${count(k)})</button>`,
+          )
+          .join("");
+        document.getElementById("list").innerHTML = shown.length
+          ? shown
+              .map((i) => {
+                const s = st(i);
+                return `<a class="row ${s.k === "late" ? "late" : ""}" href="#facture/${i.n}"><span class="main">${esc(i.c)}</span><span class="amount">${eur(i.a)}</span><span class="sub">${i.n}</span><span class="status ${s.cls}">${s.t}</span></a>`;
+              })
+              .join("")
+          : '<div class="empty"><strong>Aucune facture avec ce statut</strong><p>Choisis un autre filtre.</p></div>';
+        document.getElementById("tbody").innerHTML = shown
+          .map((i) => {
+            const s = st(i);
+            return `<tr class="${s.k === "late" ? "late" : ""}"><td><a href="#facture/${i.n}">${i.n}</a></td><td><b>${esc(i.c)}</b></td><td class="num"><b>${eur(i.a)}</b></td><td>${fd(i.e)}</td><td>${fd(i.d)}</td><td class="status ${s.cls}">${s.t}</td><td class="num">${i.p ? "" : `<button class="btn" data-pay="${i.n}">Marquer payée</button>`}</td></tr>`;
+          })
+          .join("");
+      }
+
+      function renderDetail(n) {
+        const i = invoices.find((x) => x.n === n);
+        if (!i) return go("factures");
+        current = i;
+        const s = st(i);
+        document.getElementById("d-title").textContent = i.n;
+        document.getElementById("d-client").textContent = i.c;
+        document.getElementById("d-facts").innerHTML = [
+          ["Montant TTC", eur(i.a)],
+          ["Émise le", fd(i.e)],
+          ["Échéance", fd(i.d)],
+          ["Statut", `<span class="status ${s.cls}">${s.t}</span>`],
+          ["Envoyée à", esc(i.sent)],
+        ]
+          .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
+          .join("");
+        document.getElementById("d-actions").innerHTML =
+          (i.p
+            ? `<button class="btn btn-danger" data-unpay>Annuler le paiement</button>`
+            : `<button class="btn btn-primary" data-pay="${i.n}">Marquer payée</button>`) +
+          `<button class="btn">Télécharger le PDF</button>`;
+        const events = [
+          { t: `Émise et envoyée à ${esc(i.sent)}`, at: i.e },
+          ...i.rem.map((r) => ({ t: "Relance envoyée", at: r })),
+          ...i.h.map((h) => ({ t: `${h.t}, par ${h.by}`, at: h.at })),
+        ].sort((a, b) => b.at.localeCompare(a.at));
+        document.getElementById("d-history").innerHTML = events
+          .map((e) => `<li><b>${fd(e.at)}</b>, ${e.t}</li>`)
+          .join("");
+      }
+
+      function renderClients() {
+        document.getElementById("clients").innerHTML = clients
+          .map(
+            (c) =>
+              `<div class="row"><span class="main">${esc(c.n)}</span><span class="amount" style="font-weight: 400; font-size: var(--text-sm); color: var(--muted)">${c.f}</span><span class="sub">${esc(c.m)}</span></div>`,
+          )
+          .join("");
+      }
+
+      function toast(t) {
+        const el = document.getElementById("toast");
+        el.textContent = t;
+        el.hidden = false;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => (el.hidden = true), 2600);
+      }
+
+      function go(h) {
+        location.hash = h;
+      }
+      function route() {
+        const [screen, id] = (location.hash.slice(1) || "factures").split("/");
+        const map = {
+          factures: "factures",
+          facture: "facture",
+          clients: "clients",
+          commandes: "ailleurs",
+          vins: "ailleurs",
+        };
+        const target = map[screen] || "factures";
+        document
+          .querySelectorAll("[data-screen]")
+          .forEach((s) => (s.hidden = s.dataset.screen !== target));
+        const navKey = screen === "facture" ? "factures" : screen;
+        document
+          .querySelectorAll("[data-nav]")
+          .forEach((a) =>
+            a.dataset.nav === navKey
+              ? a.setAttribute("aria-current", "page")
+              : a.removeAttribute("aria-current"),
+          );
+        if (target === "factures") renderList();
+        if (target === "facture") renderDetail(decodeURIComponent(id));
+        if (target === "clients") renderClients();
+        if (target === "ailleurs") {
+          document.getElementById("a-title").textContent =
+            screen === "vins" ? "Vins" : "Commandes";
+          document.getElementById("a-text").textContent =
+            screen === "vins"
+              ? "Le catalogue sera dessiné par sa story (s02), à partir de ces blocs."
+              : "Les commandes seront dessinées par leur story (s04), à partir de ces blocs.";
+        }
+        window.scrollTo(0, 0);
+      }
+      addEventListener("hashchange", route);
+
+      const dlg = document.getElementById("pay");
+      document.addEventListener("click", (e) => {
+        const f = e.target.closest("[data-f]");
+        if (f) {
+          filter = f.dataset.f;
+          renderList();
+        }
+        const p = e.target.closest("[data-pay]");
+        if (p) {
+          current = invoices.find((x) => x.n === p.dataset.pay);
+          document.getElementById("p-title").textContent =
+            `Marquer payée ${current.n} ?`;
+          document.getElementById("p-text").textContent =
+            `${current.c}, ${eur(current.a)}. Les relances s'arrêtent.`;
+          document.getElementById("p-date").value = TODAY;
+          document.getElementById("p-field").classList.remove("invalid");
+          document.getElementById("p-err").hidden = true;
+          dlg.showModal();
+        }
+        if (e.target.closest("[data-unpay]")) {
+          current.h.push({
+            t: `Paiement du ${fd(current.p)} annulé`,
+            by: "Paul Arnaud",
+            at: TODAY,
+          });
+          current.p = null;
+          renderDetail(current.n);
+          toast(
+            "Paiement annulé. La facture redevient " +
+              (TODAY > current.d ? "en retard." : "à payer."),
+          );
+        }
+      });
+      document.getElementById("p-ok").addEventListener("click", (e) => {
+        const v = document.getElementById("p-date").value;
+        let err = "";
+        if (!v) err = "Indique la date du paiement.";
+        else if (v > TODAY)
+          err = "La date du paiement ne peut pas être dans le futur.";
+        else if (v < current.e)
+          err = "La date du paiement ne peut pas précéder l'émission.";
+        if (err) {
+          e.preventDefault();
+          document.getElementById("p-field").classList.add("invalid");
+          const el = document.getElementById("p-err");
+          el.textContent = err;
+          el.hidden = false;
+          return;
+        }
+        current.p = v;
+        current.h.push({
+          t: `Marquée payée, paiement du ${fd(v)}`,
+          by: "Paul Arnaud",
+          at: TODAY,
+        });
+        setTimeout(() => {
+          route();
+          toast(`${current.n} marquée payée.`);
+        });
+      });
+
+      const form = document.querySelector("#client-form form");
+      document.getElementById("add-client").onclick = () => {
+        document.getElementById("client-form").hidden = false;
+        document.getElementById("c1").focus();
+      };
+      document.getElementById("cancel-client").onclick = () => {
+        form.reset();
+        document.getElementById("client-form").hidden = true;
+      };
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = form.elements.namedItem("name").value.trim(),
+          mail = form.email.value.trim();
+        const okName = !!name,
+          okMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail);
+        [
+          ["cf-name", okName],
+          ["cf-mail", okMail],
+        ].forEach(([id, ok]) => {
+          const f = document.getElementById(id);
+          f.classList.toggle("invalid", !ok);
+          f.querySelector(".error").hidden = ok;
+        });
+        if (!okName || !okMail) return;
+        clients.unshift({ n: name, m: mail, f: form.freq.value });
+        form.reset();
+        document.getElementById("client-form").hidden = true;
+        renderClients();
+        toast(`Client enregistré : ${name}.`);
+      });
+
+      const r = document.documentElement;
+      const setTheme = (t) => {
+        r.dataset.theme = t;
+        document
+          .querySelectorAll("[data-toggle]")
+          .forEach(
+            (b) =>
+              (b.textContent = t === "dark" ? "Thème clair" : "Thème sombre"),
+          );
+      };
+      setTheme(
+        new URLSearchParams(location.search).get("theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"),
+      );
+      document
+        .querySelectorAll("[data-toggle]")
+        .forEach(
+          (b) =>
+            (b.onclick = () =>
+              setTheme(r.dataset.theme === "dark" ? "light" : "dark")),
+        );
+      route();
+    </script>
+  </body>
+</html>
