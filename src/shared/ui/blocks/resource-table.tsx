@@ -106,7 +106,9 @@ export function ResourceTable({
                       key={column.key}
                       className={cn(
                         cellClass,
-                        column.align === "end" && "text-right",
+                        column.align === "end"
+                          ? "text-right"
+                          : "whitespace-normal wrap-anywhere",
                       )}
                     >
                       {row.cells[column.key]}

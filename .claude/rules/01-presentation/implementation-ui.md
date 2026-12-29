@@ -9,6 +9,7 @@ paths:
 - Une liste passe ses vrais états au gabarit : `loading`, `error` et vide. Jamais `status="ready"` figé sur de vraies données.
 - Un bouton qui lance une action est désactivé et change de libellé pendant l'envoi. `FormShell` le fait déjà.
 - Un champ passe par `FormField` : label au-dessus, message d'erreur sous le champ.
+- Jamais la bulle d'erreur du navigateur : `FormShell` la coupe (`noValidate`). Le message vient du schéma Zod de la feature et passe à `FormField` par `error`.
 - Un écran se regarde sur téléphone et sur bureau, en clair et en sombre.
 
 ## Comment vérifier

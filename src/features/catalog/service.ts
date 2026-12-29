@@ -1,6 +1,7 @@
 import { UserFacingError } from "@/shared/errors";
 import { findWine, insertWine, listWinesByOrganization } from "./repository";
 import type { Wine } from "./schema";
+import { wineFormSchema } from "./validation";
 
 export type CatalogContext = { organizationId: string };
 
@@ -30,6 +31,17 @@ export async function createWine(
     priceCents: input.priceCents,
     stock: input.stock,
   });
+}
+
+export async function createWineFromForm(
+  context: CatalogContext,
+  input: unknown,
+): Promise<Wine> {
+  const result = wineFormSchema.safeParse(input);
+  if (!result.success) {
+    throw new UserFacingError(result.error.issues[0].message);
+  }
+  return createWine(context, result.data);
 }
 
 export async function listWines(context: CatalogContext): Promise<Wine[]> {

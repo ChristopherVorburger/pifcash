@@ -1,21 +1,28 @@
 import { connection } from "next/server";
+import type { Wine } from "../schema";
 import { listWines } from "../service";
+import { WineListPage } from "./WineListPage";
 
 const SANDBOX_ORGANIZATION_ID = "seed-org-a";
 
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+async function loadWines(): Promise<Wine[] | null> {
+  try {
+    return await listWines({ organizationId: SANDBOX_ORGANIZATION_ID });
+  } catch {
+    console.error("Lecture du catalogue impossible", {
+      organizationId: SANDBOX_ORGANIZATION_ID,
+    });
+    return null;
+  }
+}
 
 export async function WineList() {
   await connection();
-  const wines = await listWines({ organizationId: SANDBOX_ORGANIZATION_ID });
-  if (wines.length === 0) return <p>Aucun vin au catalogue.</p>;
+  const wines = await loadWines();
+  if (!wines) return <WineListPage status="error" />;
   return (
-    <ul data-testid="wine-list">
-      {wines.map((wine) => (
-        <li key={wine.id}>
-          {wine.name} · {euros.format(wine.priceCents / 100)} · stock {wine.stock}
-        </li>
-      ))}
-    </ul>
+    <div data-testid="wine-list">
+      <WineListPage status="ready" wines={wines} />
+    </div>
   );
 }
